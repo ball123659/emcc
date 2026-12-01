@@ -1,6 +1,18 @@
 <?php
 $path      = trim(service('request')->getUri()->getRoutePath(), '/');
 $isBackend = $path === 'backend' || str_starts_with($path, 'backend/');
+
+// หน้าบ้าน: ใช้หน้า 404 ตามธีมเว็บไซต์ (ถ้าเรนเดอร์ไม่ได้ ใช้หน้าเรียบด้านล่างแทน)
+if (! $isBackend) {
+    try {
+        helper(['url', 'ui', 'site']);
+        $page = view('site/not_found', ['title' => t('ไม่พบหน้าที่ต้องการ', 'Page not found')]);
+        echo $page;
+
+        return;
+    } catch (\Throwable) {
+    }
+}
 ?><!DOCTYPE html>
 <html lang="th">
 <head>

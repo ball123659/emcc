@@ -7,6 +7,7 @@ $routes->get('news', 'Site::news');
 $routes->get('about', 'Site::about');
 $routes->get('contact', 'Site::contact');
 $routes->get('downloads', 'Site::downloads');
+$routes->get('search', 'Site::search');
 $routes->get('lang/(th|en)', 'Site::lang/$1');
 
 $routes->get('media/(slides|popups|news|settings)/([0-9a-f\-]{36}(?:_thumb)?\.webp)', 'Media::show/$1/$2');

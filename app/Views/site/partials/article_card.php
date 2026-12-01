@@ -13,7 +13,7 @@ $chips = ['purple', 'green'];
         <h3><a href="<?= esc($url, 'attr') ?>"><?= esc(loc($item, 'title')) ?></a></h3>
         <p><?= esc(mb_strimwidth(loc($item, 'excerpt'), 0, 180, '…')) ?></p>
         <div class="card-foot">
-            <span><?= esc(site_date($item['published_at'])) ?></span>
+            <span><?= esc(site_date($item['published_at'])) ?> <?= new_badge($item['published_at']) ?></span>
             <a class="read" href="<?= esc($url, 'attr') ?>" aria-label="<?= esc(t('อ่านต่อ: ', 'Read more: ') . loc($item, 'title'), 'attr') ?>"><?= esc(t('อ่านต่อ →', 'Read →')) ?></a>
         </div>
     </div>

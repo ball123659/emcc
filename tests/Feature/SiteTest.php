@@ -80,4 +80,15 @@ final class SiteTest extends TestCase
         $response = $this->withHeaders(['Referer' => 'https://evil.example/x'])->get('lang/th');
         $this->assertSame(site_url('/'), $response->response()->getHeaderLine('Location'));
     }
+
+    public function testSearchFindsPublishedNewsOnly(): void
+    {
+        $this->news(['title_th' => 'ประกาศค้นหาเจอ']);
+        $this->news(['title_th' => 'ประกาศค้นหาร่าง', 'status' => NewsModel::STATUS_DRAFT]);
+
+        $response = $this->get('search?q=' . rawurlencode('ประกาศค้นหา'));
+        $this->assertSame(200, self::code($response));
+        $response->assertSee('ประกาศค้นหาเจอ');
+        $response->assertDontSee('ประกาศค้นหาร่าง');
+    }
 }

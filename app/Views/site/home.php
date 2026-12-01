@@ -61,6 +61,36 @@ $enLine = 'Environmental Monitoring & Control Center:';
     <?php endif ?>
 </section>
 
+<section class="quick-section">
+    <div class="container quick-grid">
+        <?php foreach ([
+            ['#map', '🗺️', t('แผนที่จุดตรวจวัด', 'Monitoring Map'), t('สถานะการระบายของโรงงานล่าสุด', 'Latest factory emission status')],
+            [site_url('news'), '📰', t('ข่าวสารและกิจกรรม', 'News & Activities'), t('ประกาศและความเคลื่อนไหวของศูนย์', 'Notices and updates from the center')],
+            [site_url('downloads'), '📂', t('ดาวน์โหลดเอกสาร', 'Downloads'), t('รายงาน คู่มือ และแบบฟอร์ม', 'Reports, manuals and forms')],
+            [site_url('contact'), '📞', t('ติดต่อเรา', 'Contact Us'), t('ช่องทางติดต่อศูนย์ EMCC', 'Ways to reach EMCC')],
+        ] as [$href, $ico, $label, $text]): ?>
+        <a class="quick-card" href="<?= esc($href, 'attr') ?>">
+            <span class="quick-icon" aria-hidden="true"><?= $ico ?></span>
+            <span><strong><?= esc($label) ?></strong><small><?= esc($text) ?></small></span>
+            <span class="quick-arrow" aria-hidden="true">→</span>
+        </a>
+        <?php endforeach ?>
+    </div>
+</section>
+
+<section class="stats-strip" aria-label="<?= esc(t('ตัวเลขสรุป', 'At a glance'), 'attr') ?>">
+    <div class="container stats-row">
+        <?php foreach ([
+            [$stats['news'], t('ข่าวและประกาศ', 'News & notices')],
+            [$stats['views'], t('ครั้งที่อ่านข่าว', 'News views')],
+            [$stats['downloads'], t('เอกสารให้ดาวน์โหลด', 'Documents')],
+            [$stats['hits'], t('ครั้งที่ดาวน์โหลด', 'Downloads')],
+        ] as [$n, $label]): ?>
+        <div class="stat-item"><strong data-count="<?= (int) $n ?>"><?= number_format((int) $n) ?></strong><span><?= esc($label) ?></span></div>
+        <?php endforeach ?>
+    </div>
+</section>
+
 <!-- แผนที่จุดตรวจวัด: พื้นที่ของระบบแผนที่ (dev อีกคน) — อย่าแก้ส่วนนี้ -->
 <section class="map-section" id="map">
     <div class="container">
@@ -90,10 +120,30 @@ $enLine = 'Environmental Monitoring & Control Center:';
                 <p><?= esc(t('ประกาศ กิจกรรม และความเคลื่อนไหวล่าสุดของศูนย์ EMCC', 'Latest notices, activities and updates from EMCC')) ?></p>
             </div>
         </div>
-        <div class="news-grid">
-            <?php foreach ($news as $item): ?>
-            <?= view('site/partials/news_card', ['item' => $item]) ?>
-            <?php endforeach ?>
+        <?php $lead = $news[0]; $leadUrl = news_url($lead); $leadImg = media_url($lead['cover_image']); ?>
+        <div class="news-showcase">
+            <article class="news-lead">
+                <a class="news-lead-img" href="<?= esc($leadUrl, 'attr') ?>" tabindex="-1" aria-hidden="true">
+                    <?php if ($leadImg): ?><img src="<?= esc($leadImg, 'attr') ?>" alt="" loading="lazy"><?php endif ?>
+                </a>
+                <div class="news-lead-body">
+                    <div class="news-meta">
+                        <?php if ($lead['category_name'] !== ''): ?><span class="news-tag"><?= esc($lead['category_name']) ?></span><?php endif ?>
+                        <?= new_badge($lead['published_at']) ?>
+                        <span class="news-by"><?= esc(site_date($lead['published_at'])) ?></span>
+                    </div>
+                    <h3><a href="<?= esc($leadUrl, 'attr') ?>"><?= esc(loc($lead, 'title')) ?></a></h3>
+                    <?php if (loc($lead, 'excerpt') !== ''): ?><p><?= esc(mb_strimwidth(loc($lead, 'excerpt'), 0, 200, '…')) ?></p><?php endif ?>
+                    <a class="news-more" href="<?= esc($leadUrl, 'attr') ?>"><?= esc(t('อ่านต่อ', 'Read More')) ?> <span aria-hidden="true">→</span></a>
+                </div>
+            </article>
+            <?php if (count($news) > 1): ?>
+            <div class="news-grid">
+                <?php foreach (array_slice($news, 1) as $item): ?>
+                <?= view('site/partials/news_card', ['item' => $item]) ?>
+                <?php endforeach ?>
+            </div>
+            <?php endif ?>
         </div>
         <div class="news-cta-wrap">
             <a class="news-cta" href="<?= site_url('news') ?>"><b><?= esc(t('อ่านเพิ่มเติม', 'Read more')) ?></b><span aria-hidden="true">↗</span></a>
@@ -115,7 +165,7 @@ $enLine = 'Environmental Monitoring & Control Center:';
             ?>
             <a class="list-item" href="<?= esc($item['url'], 'attr') ?>"<?= $isLink ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
                 <div>
-                    <strong><?= esc(loc($item, 'title')) ?></strong>
+                    <strong><?= esc(loc($item, 'title')) ?></strong><?= new_badge($item['created_at']) ?>
                     <small><?= esc(implode(' · ', array_filter([$item['category_name'], $isLink ? t('ลิงก์ภายนอก', 'External link') : strtoupper((string) $item['file_extension']) . ' ' . human_size((int) $item['file_size'])]))) ?></small>
                 </div>
                 <span class="download-btn" aria-hidden="true"><?= $isLink ? '↗' : '⬇' ?></span>

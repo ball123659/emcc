@@ -672,3 +672,199 @@ img { max-width: 100%; display: block; }
 .has-hero .brand .logo { box-shadow: none; }
 @media (max-width: 720px) { .has-hero .brand { padding: 4px; border-radius: 16px; } }
 @media (max-width: 720px) { .slide-arrows { display: none; } }
+
+/* =========================================================
+   ความ dynamic เพิ่มเติม
+   ========================================================= */
+
+/* ----- การ์ดลัดใต้สไลด์ ----- */
+.quick-section { position: relative; z-index: 5; margin-top: -46px; }
+.quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.quick-card { position: relative; display: flex; align-items: center; gap: 14px; padding: 18px 18px; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; transition: transform .25s, box-shadow .25s; }
+.quick-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, var(--purple), var(--green)); opacity: 0; transition: opacity .3s; }
+.quick-card > * { position: relative; }
+.quick-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+.quick-card:hover::before { opacity: 1; }
+.quick-card:hover strong, .quick-card:hover small, .quick-card:hover .quick-arrow { color: #fff; }
+.quick-icon { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; background: var(--purple-soft); flex-shrink: 0; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.quick-card:nth-child(even) .quick-icon { background: var(--green-soft); }
+.quick-card:hover .quick-icon { transform: rotate(-8deg) scale(1.12); background: rgba(255, 255, 255, .92); }
+.quick-card strong { display: block; color: var(--purple-dark); font-size: 15px; font-weight: 600; transition: color .25s; }
+.quick-card small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; transition: color .25s; }
+.quick-arrow { margin-left: auto; color: var(--purple); font-size: 18px; transition: transform .25s, color .25s; }
+.quick-card:hover .quick-arrow { transform: translateX(4px); }
+
+/* ----- แถบตัวเลข ----- */
+.stats-strip { padding: 34px 0 6px; }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.stat-item { text-align: center; padding: 18px 10px; border-radius: 18px; background: linear-gradient(135deg, var(--purple-tint), var(--green-soft)); border: 1px solid var(--line); }
+.stat-item strong { display: block; font-size: clamp(26px, 3vw, 38px); font-weight: 700; line-height: 1.1; background: linear-gradient(135deg, var(--purple), var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
+.stat-item span { display: block; margin-top: 6px; font-size: 13.5px; color: var(--muted); }
+
+/* ----- ข่าวเด่น + ข่าวเล็ก ----- */
+.news-showcase { display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px; align-items: start; }
+.news-showcase .news-grid { grid-template-columns: repeat(2, 1fr); gap: 30px 22px; }
+.news-lead { position: relative; display: flex; flex-direction: column; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 26px; overflow: hidden; box-shadow: var(--shadow); }
+.news-lead-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: linear-gradient(135deg, var(--purple-soft), var(--green-soft)); }
+.news-lead-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.news-lead:hover .news-lead-img img { transform: scale(1.07); }
+.news-lead-body { padding: 24px 26px 26px; display: flex; flex-direction: column; }
+.news-lead h3 { margin: 4px 0 10px; font-size: clamp(20px, 2vw, 26px); line-height: 1.4; font-weight: 700; }
+.news-lead h3 a:hover { color: var(--purple); }
+.news-lead p { margin: 0 0 16px; color: var(--muted); line-height: 1.75; font-size: 14.5px; }
+.news-thumb img, .card-img img, .mini-thumb img { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.news-card:hover .news-thumb img, .article-card:hover .card-img img { transform: scale(1.06); }
+
+/* ----- ป้าย "ใหม่" ----- */
+.new-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 7px; border-radius: 999px; background: rgba(217, 72, 72, .1); color: var(--alert); font-size: 11px; font-weight: 700; letter-spacing: .03em; vertical-align: middle; margin-left: 6px; white-space: nowrap; }
+.new-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: blink 1.6s ease-in-out infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(217, 72, 72, .5); } 50% { opacity: .5; box-shadow: 0 0 0 4px rgba(217, 72, 72, 0); } }
+.news-meta .new-badge { margin-left: 0; }
+
+/* ----- ค่อย ๆ โผล่ขึ้น ----- */
+.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0ms); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* ----- รูปค่อย ๆ ชัด + พื้นวิบวับระหว่างโหลด ----- */
+.js img.fade-img { opacity: 0; transition: opacity .6s ease; }
+.js img.fade-img.loaded { opacity: 1; }
+.news-thumb, .card-img, .news-lead-img, .featured-img, .mini-thumb, .gallery a { background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%), linear-gradient(135deg, var(--purple-soft), var(--green-soft)); background-size: 220% 100%, 100% 100%; animation: shimmer 1.6s linear infinite; }
+@keyframes shimmer { from { background-position: 120% 0, 0 0; } to { background-position: -120% 0, 0 0; } }
+
+/* ----- ปุ่มค้นหา + กล่องค้นหา ----- */
+.search-btn { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--purple-dark); display: grid; place-items: center; cursor: pointer; transition: all .2s; }
+.search-btn svg, .search-panel > svg, .search-page-form svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.search-btn:hover { background: var(--purple-soft); transform: scale(1.06); }
+.has-hero .search-btn { background: rgba(255, 255, 255, .58); border-color: rgba(255, 255, 255, .7); backdrop-filter: blur(14px); }
+.has-hero .header.scrolled .search-btn { background: var(--purple-soft); border-color: transparent; }
+.search-overlay { position: fixed; inset: 0; z-index: 1250; display: grid; align-items: start; justify-items: center; padding: 14vh 16px 16px; }
+.search-backdrop { position: absolute; inset: 0; background: rgba(20, 10, 35, .55); backdrop-filter: blur(6px); opacity: 0; transition: opacity .25s; }
+.search-panel { position: relative; width: min(720px, 100%); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 20px; background: var(--surface, #fff); border-radius: 999px; box-shadow: var(--shadow-lg); color: var(--purple-dark); transform: translateY(-20px) scale(.97); opacity: 0; transition: transform .3s cubic-bezier(.2, .9, .3, 1.2), opacity .25s; }
+.search-overlay.open .search-backdrop { opacity: 1; }
+.search-overlay.open .search-panel { transform: none; opacity: 1; }
+.search-panel input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; color: var(--text); padding: 8px 0; }
+.search-close { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; }
+.search-close:hover { background: var(--purple-soft); }
+.search-page-form { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 20px; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-sm); margin-bottom: 22px; color: var(--purple-dark); }
+.search-page-form:focus-within { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(112, 74, 159, .14); }
+.search-page-form input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--text); }
+.count-pill { display: inline-grid; place-items: center; min-width: 28px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--purple-soft); color: var(--purple); font-size: 13px; vertical-align: middle; }
+.list-item .grow { flex: 1; min-width: 0; }
+.list-item .file-ico { width: 40px; height: 40px; font-size: 11px; }
+
+/* ----- ปุ่มกลับขึ้นด้านบน ----- */
+.to-top { position: fixed; right: 20px; bottom: 20px; z-index: 950; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--surface, #fff); box-shadow: var(--shadow); cursor: pointer; opacity: 0; transform: translateY(16px) scale(.8); pointer-events: none; transition: opacity .3s, transform .3s cubic-bezier(.2, .9, .3, 1.3); }
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { transform: translateY(-3px); }
+.to-top svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.to-top .ring-bg { fill: none; stroke: var(--line); stroke-width: 3; }
+.to-top .ring { fill: none; stroke: url(#none); stroke: var(--purple); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .1s linear; }
+.to-top .arrow { fill: none; stroke: var(--purple-dark); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transform: rotate(90deg); transform-origin: 24px 24px; }
+
+/* ----- แถบความคืบหน้าการอ่าน ----- */
+.read-progress { position: fixed; left: 0; right: 0; top: 0; height: 4px; z-index: 1150; pointer-events: none; }
+.read-progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--purple), var(--green)); transform: scaleX(0); transform-origin: 0 50%; }
+
+/* ----- ดาวน์โหลด: เรียงลำดับ + ยอดดาวน์โหลด ----- */
+.dl-toolbar-inner { flex-wrap: wrap; }
+.sort-box { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; }
+.sort-box select { font: inherit; font-size: 13.5px; color: var(--text); background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.dl-hits { display: block; font-size: 11.5px; color: var(--green-dark); margin-top: 2px; }
+
+/* ----- หน้า 404 ----- */
+.nf { padding: 70px 0 80px; text-align: center; }
+.nf-inner { max-width: 680px; }
+.nf-art { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: clamp(80px, 16vw, 150px); font-weight: 700; line-height: 1; }
+.nf-num { background: linear-gradient(135deg, var(--purple), var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nf-globe { font-size: .8em; display: inline-block; animation: float 3.2s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-12px) rotate(8deg); } }
+.nf h1 { margin: 18px 0 10px; color: var(--purple-dark); font-size: clamp(24px, 3vw, 32px); }
+.nf p { color: var(--muted); line-height: 1.7; margin: 0 0 24px; }
+.nf-search { text-align: left; }
+.nf-latest { margin-top: 40px; text-align: left; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; }
+.nf-latest h2 { margin: 0 0 6px; font-size: 17px; color: var(--purple-dark); }
+
+/* ----- ส่วนท้าย: คลื่น + ไอคอนโซเชียล ----- */
+.footer { position: relative; margin-top: 70px; }
+.footer-wave { position: absolute; left: 0; right: 0; top: -69px; width: 100%; height: 70px; display: block; }
+.footer-social a { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 50%; transition: transform .25s, background .25s; }
+.footer-social a:hover { transform: translateY(-3px); background: rgba(255, 255, 255, .18); }
+.footer-social svg { width: 18px; height: 18px; fill: #fff; }
+
+/* ----- เปลี่ยนหน้าแบบนุ่มนวล (Chrome/Edge) ----- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vtOut .25s ease both; }
+::view-transition-new(root) { animation: vtIn .35s ease both; }
+@keyframes vtOut { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vtIn { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-width: 1060px) {
+  .quick-grid { grid-template-columns: repeat(2, 1fr); }
+  .news-showcase { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .quick-section { margin-top: -26px; }
+  .quick-grid { gap: 10px; }
+  .quick-card { padding: 14px; gap: 10px; flex-direction: column; align-items: flex-start; }
+  .quick-icon { width: 42px; height: 42px; font-size: 20px; }
+  .quick-arrow { display: none; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .news-showcase .news-grid { grid-template-columns: 1fr; }
+  .search-btn { width: 40px; height: 40px; }
+  .to-top { right: 14px; bottom: 14px; width: 46px; height: 46px; }
+  .search-panel .btn { display: none; }
+  .search-page-form .btn { padding: 10px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal, .js img.fade-img { opacity: 1 !important; transform: none !important; }
+  @view-transition { navigation: none; }
+}
+
+/* =========================================================
+   โหมดมืด (ตามการตั้งค่าของเครื่องผู้ใช้)
+   ========================================================= */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #1d1830;
+    --text: #e9e6f2;
+    --muted: #a9a3bd;
+    --line: #342d4a;
+    --bg: #141022;
+    --purple-soft: #2e2546;
+    --purple-tint: #221c35;
+    --green-soft: #173528;
+    --purple-dark: #cdb6ef;
+    --purple: #b493e6;
+    --green-dark: #5fd39f;
+    --shadow-sm: 0 6px 18px rgba(0, 0, 0, .35);
+    --shadow: 0 14px 36px rgba(0, 0, 0, .45);
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, .55);
+  }
+  .header, .cat-bar, .dl-toolbar, .drawer { background: rgba(29, 24, 48, .97); }
+  .news-section, .data-strip, .related, .how { background: var(--bg); }
+  .list-card, .article-card, .featured, .article-body, .aside-card, .dl-table, .sys-card, .step, .map-box, .popup, .empty-state, .rich-content th, .figure figcaption,
+  .logo, .mobile-toggle, .drawer-close, .share-btn, .search-box, .cat-tabs a, .dl-tabs button, .pagination a, .btn-outline, .attach-item { background: var(--surface); color: var(--text); }
+  .nav a, .drawer-nav a, .cat-tabs a, .dl-tabs button { color: var(--text); }
+  .cat-tabs a.active, .dl-tabs button.active, .pagination a.active { background: #704a9f; color: #fff; }
+  .rich-content, .about-intro p, .contact-card p, .lead { color: var(--text); }
+  .news-tag { background: #2a2440; color: var(--text); }
+  .aside-card.aside-tint { background: linear-gradient(135deg, var(--purple-tint), var(--surface)); }
+  .map-placeholder, .about-visual, .contact-map-static { background: linear-gradient(160deg, #241d3a 0%, #17302a 100%); }
+  .card-img .chip, .article-hero .chip { background: rgba(29, 24, 48, .9); }
+  .chip.watch { color: #f0c552; }
+  .preview-bar { background: #3a2f10; color: #f6d98a; border-color: #5c4a14; }
+  .footer { background: linear-gradient(95deg, #211633 0%, #170f25 50%, #0b2419 100%); }
+  .footer-wave path:last-child { fill: #211633; }
+  .btn-primary, .login-btn, .dl-btn, .news-cta, .popup-btn { color: #fff; }
+  .logo img, .intro-logo img { background: #fff; border-radius: 10px; }
+  /* สไลด์แรกเป็นภาพสว่าง: ใช้สีเดิม */
+  .slide-intro { --purple-dark: #4e3272; --purple: #704a9f; --muted: #5d6b7e; }
+  .has-hero .header:not(.scrolled) { background: transparent; }
+  .has-hero .header:not(.scrolled) .nav, .has-hero .header:not(.scrolled) .brand, .has-hero .header:not(.scrolled) .search-btn { background: rgba(29, 24, 48, .62); border-color: rgba(255, 255, 255, .15); }
+  .has-hero .header:not(.scrolled) .nav a:hover, .has-hero .header:not(.scrolled) .nav a.active { background: rgba(255, 255, 255, .14); }
+  .has-hero .header.scrolled { background: rgba(29, 24, 48, .96); }
+  .has-hero .header.scrolled .header-lang a { color: var(--text); }
+  .has-hero .header.scrolled .header-lang a.active { background: #704a9f; color: #fff; }
+  .contact-section { background: #0b0818; }
+  .popup img { background: #120e1f; }
+}

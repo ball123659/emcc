@@ -134,3 +134,34 @@ if (! function_exists('file_badge')) {
         };
     }
 }
+
+if (! function_exists('is_new')) {
+    /**
+     * ลงไม่เกิน $days วัน → แสดงป้าย "ใหม่"
+     */
+    function is_new(?string $date, int $days = 7): bool
+    {
+        $ts = $date ? strtotime($date) : false;
+
+        return $ts !== false && $ts <= time() && $ts >= strtotime('-' . $days . ' days');
+    }
+}
+
+if (! function_exists('read_minutes')) {
+    /**
+     * เวลาอ่านโดยประมาณ (นาที) — ภาษาไทยไม่เว้นวรรคจึงนับจากจำนวนตัวอักษร (~700 ตัว/นาที)
+     */
+    function read_minutes(?string $html): int
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+        return max(1, (int) ceil(mb_strlen($text) / 700));
+    }
+}
+
+if (! function_exists('new_badge')) {
+    function new_badge(?string $date): string
+    {
+        return is_new($date) ? '<span class="new-badge">' . esc(t('ใหม่', 'NEW')) . '</span>' : '';
+    }
+}

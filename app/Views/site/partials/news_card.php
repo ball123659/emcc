@@ -6,6 +6,7 @@ $url   = news_url($item);
 <article class="news-card">
     <div class="news-meta">
         <?php if ($item['category_name'] !== ''): ?><span class="news-tag"><?= esc($item['category_name']) ?></span><?php endif ?>
+        <?= new_badge($item['published_at']) ?>
         <span class="news-by"><?= esc(site_date($item['published_at'])) ?></span>
     </div>
     <a class="news-thumb" href="<?= esc($url, 'attr') ?>" tabindex="-1" aria-hidden="true">

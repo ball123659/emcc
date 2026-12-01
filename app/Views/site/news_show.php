@@ -9,6 +9,7 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
 <?= $this->extend('layouts/site') ?>
 
 <?= $this->section('content') ?>
+<div class="read-progress" aria-hidden="true"><span data-read-progress></span></div>
 <?php if ($preview): ?>
 <div class="preview-bar" role="status">
     <?= esc('ตัวอย่างสำหรับเจ้าหน้าที่ — ข่าวนี้ยังไม่แสดงต่อสาธารณะ (' . (\App\Models\NewsModel::DISPLAY_LABELS[\App\Models\NewsModel::displayStatus($news)] ?? $news['status']) . ')') ?>
@@ -28,13 +29,14 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
         <div class="meta">
             <span>📅 <?= esc(site_date($news['published_at'], true)) ?></span>
             <span>👁 <?= esc(t(number_format((int) $news['view_count']) . ' ครั้ง', number_format((int) $news['view_count']) . ' views')) ?></span>
+            <span>⏱ <?= esc(t('อ่าน ' . read_minutes(loc($news, 'content')) . ' นาที', read_minutes(loc($news, 'content')) . ' min read')) ?></span>
         </div>
     </div>
 </section>
 
 <div class="article-wrap">
     <div class="container article-layout">
-        <article class="article-body">
+        <article class="article-body" data-article>
             <?php if ($excerpt !== ''): ?><p class="lead"><?= esc($excerpt) ?></p><?php endif ?>
 
             <?php if ($cover): ?>

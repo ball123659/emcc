@@ -28,9 +28,57 @@ class Site extends BaseController
             'hero'      => true,
             'slides'    => $this->slides(),
             'popups'    => (new PopupModel())->visible()->findAll(20),
-            'news'      => $this->withCategories((new NewsModel())->published()->findAll(8)),
+            'news'      => $this->withCategories((new NewsModel())->published()->findAll(5)),
             'downloads' => $this->downloadsWithCategories((new DownloadModel())->visible()->findAll(5)),
+            'stats'     => $this->stats(),
         ]);
+    }
+
+    /**
+     * ค้นหาข่าวและเอกสาร (หน้าบ้าน)
+     */
+    public function search(): string
+    {
+        $q    = trim(mb_substr((string) $this->request->getGet('q'), 0, 100));
+        $news = $downloads = [];
+
+        if (mb_strlen($q) >= 2) {
+            $news = $this->withCategories((new NewsModel())->published()
+                ->groupStart()->like('title_th', $q)->orLike('title_en', $q)->orLike('excerpt_th', $q)->orLike('excerpt_en', $q)->groupEnd()
+                ->findAll(30));
+
+            $downloads = $this->downloadsWithCategories((new DownloadModel())->visible()
+                ->groupStart()->like('title_th', $q)->orLike('title_en', $q)->orLike('description_th', $q)->orLike('description_en', $q)->groupEnd()
+                ->findAll(30));
+        }
+
+        return view('site/search', [
+            'title'     => t('ค้นหา', 'Search'),
+            'q'         => $q,
+            'news'      => $news,
+            'downloads' => $downloads,
+        ]);
+    }
+
+    /**
+     * ตัวเลขสรุปสำหรับแถบตัวเลขหน้าแรก (cache 10 นาที)
+     */
+    private function stats(): array
+    {
+        $stats = cache('site_home_stats');
+
+        if (! is_array($stats)) {
+            $downloads = (new DownloadModel())->visible();
+            $stats = [
+                'news'      => (new NewsModel())->published()->countAllResults(),
+                'downloads' => $downloads->countAllResults(),
+                'hits'      => (int) (db_connect()->table('downloads')->selectSum('download_count', 's')->where('deleted_at', null)->get()->getRow()->s ?? 0),
+                'views'     => (int) (db_connect()->table('news')->selectSum('view_count', 's')->where('deleted_at', null)->get()->getRow()->s ?? 0),
+            ];
+            cache()->save('site_home_stats', $stats, 600);
+        }
+
+        return $stats;
     }
 
     public function news(): string
