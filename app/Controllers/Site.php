@@ -30,7 +30,6 @@ class Site extends BaseController
             'popups'    => (new PopupModel())->visible()->findAll(20),
             'news'      => $this->withCategories((new NewsModel())->published()->findAll(5)),
             'downloads' => $this->downloadsWithCategories((new DownloadModel())->visible()->findAll(5)),
-            'stats'     => $this->stats(),
         ]);
     }
 
@@ -58,27 +57,6 @@ class Site extends BaseController
             'news'      => $news,
             'downloads' => $downloads,
         ]);
-    }
-
-    /**
-     * ตัวเลขสรุปสำหรับแถบตัวเลขหน้าแรก (cache 10 นาที)
-     */
-    private function stats(): array
-    {
-        $stats = cache('site_home_stats');
-
-        if (! is_array($stats)) {
-            $downloads = (new DownloadModel())->visible();
-            $stats = [
-                'news'      => (new NewsModel())->published()->countAllResults(),
-                'downloads' => $downloads->countAllResults(),
-                'hits'      => (int) (db_connect()->table('downloads')->selectSum('download_count', 's')->where('deleted_at', null)->get()->getRow()->s ?? 0),
-                'views'     => (int) (db_connect()->table('news')->selectSum('view_count', 's')->where('deleted_at', null)->get()->getRow()->s ?? 0),
-            ];
-            cache()->save('site_home_stats', $stats, 600);
-        }
-
-        return $stats;
     }
 
     public function news(): string

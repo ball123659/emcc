@@ -694,12 +694,6 @@ img { max-width: 100%; display: block; }
 .quick-arrow { margin-left: auto; color: var(--purple); font-size: 18px; transition: transform .25s, color .25s; }
 .quick-card:hover .quick-arrow { transform: translateX(4px); }
 
-/* ----- แถบตัวเลข ----- */
-.stats-strip { padding: 34px 0 6px; }
-.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.stat-item { text-align: center; padding: 18px 10px; border-radius: 18px; background: linear-gradient(135deg, var(--purple-tint), var(--green-soft)); border: 1px solid var(--line); }
-.stat-item strong { display: block; font-size: clamp(26px, 3vw, 38px); font-weight: 700; line-height: 1.1; background: linear-gradient(135deg, var(--purple), var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
-.stat-item span { display: block; margin-top: 6px; font-size: 13.5px; color: var(--muted); }
 
 /* ----- ข่าวเด่น + ข่าวเล็ก ----- */
 .news-showcase { display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px; align-items: start; }
@@ -791,12 +785,10 @@ img { max-width: 100%; display: block; }
 .footer-social a:hover { transform: translateY(-3px); background: rgba(255, 255, 255, .18); }
 .footer-social svg { width: 18px; height: 18px; fill: #fff; }
 
-/* ----- เปลี่ยนหน้าแบบนุ่มนวล (Chrome/Edge) ----- */
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: vtOut .25s ease both; }
-::view-transition-new(root) { animation: vtIn .35s ease both; }
-@keyframes vtOut { to { opacity: 0; transform: translateY(-8px); } }
-@keyframes vtIn { from { opacity: 0; transform: translateY(10px); } }
+/* ----- เปลี่ยนหน้าแบบนุ่มนวล (ทุกเบราว์เซอร์) ----- */
+.js main, .js .footer { animation: pageIn .5s cubic-bezier(.2, .7, .2, 1) both; }
+.js body.page-leaving main, .js body.page-leaving .footer { opacity: 0; transform: translateY(-10px); transition: opacity .28s ease, transform .28s ease; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 1060px) {
   .quick-grid { grid-template-columns: repeat(2, 1fr); }
@@ -808,7 +800,6 @@ img { max-width: 100%; display: block; }
   .quick-card { padding: 14px; gap: 10px; flex-direction: column; align-items: flex-start; }
   .quick-icon { width: 42px; height: 42px; font-size: 20px; }
   .quick-arrow { display: none; }
-  .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .news-showcase .news-grid { grid-template-columns: 1fr; }
   .search-btn { width: 40px; height: 40px; }
   .to-top { right: 14px; bottom: 14px; width: 46px; height: 46px; }
@@ -817,7 +808,6 @@ img { max-width: 100%; display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   .js .reveal, .js img.fade-img { opacity: 1 !important; transform: none !important; }
-  @view-transition { navigation: none; }
 }
 
 /* =========================================================

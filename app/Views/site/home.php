@@ -78,19 +78,6 @@ $enLine = 'Environmental Monitoring & Control Center:';
     </div>
 </section>
 
-<section class="stats-strip" aria-label="<?= esc(t('ตัวเลขสรุป', 'At a glance'), 'attr') ?>">
-    <div class="container stats-row">
-        <?php foreach ([
-            [$stats['news'], t('ข่าวและประกาศ', 'News & notices')],
-            [$stats['views'], t('ครั้งที่อ่านข่าว', 'News views')],
-            [$stats['downloads'], t('เอกสารให้ดาวน์โหลด', 'Documents')],
-            [$stats['hits'], t('ครั้งที่ดาวน์โหลด', 'Downloads')],
-        ] as [$n, $label]): ?>
-        <div class="stat-item"><strong data-count="<?= (int) $n ?>"><?= number_format((int) $n) ?></strong><span><?= esc($label) ?></span></div>
-        <?php endforeach ?>
-    </div>
-</section>
-
 <!-- แผนที่จุดตรวจวัด: พื้นที่ของระบบแผนที่ (dev อีกคน) — อย่าแก้ส่วนนี้ -->
 <section class="map-section" id="map">
     <div class="container">

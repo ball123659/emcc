@@ -298,7 +298,7 @@
 
   /* ===== ค่อย ๆ โผล่ขึ้นตอนเลื่อนถึง (เฉพาะเมื่อมี JS และไม่ได้ปิด animation) ===== */
   (function () {
-    var sel = '.section-title, .section-head, .quick-card, .stat-item, .news-lead, .news-card, .article-card, .featured, .list-item, .dl-row:not(.dl-head), .sys-card, .step, .stat, .about-grid > *, .contact-card, .aside-card, .gallery figure, .attach-item, .contact-block, .contact-map-wrap, .nf-latest';
+    var sel = '.section-title, .section-head, .quick-card, .news-lead, .news-card, .article-card, .featured, .list-item, .dl-row:not(.dl-head), .sys-card, .step, .stat, .about-grid > *, .contact-card, .aside-card, .gallery figure, .attach-item, .contact-block, .contact-map-wrap, .nf-latest';
     var items = $$(sel);
     if (!items.length) return;
     if (reduceMotion || !('IntersectionObserver' in window)) return;
@@ -315,7 +315,7 @@
     items.forEach(function (el) { io.observe(el); });
   })();
 
-  /* ===== ตัวเลขวิ่งขึ้น ===== */
+  /* ===== ตัวเลขวิ่งขึ้น (ใช้กับ [data-count]) ===== */
   (function () {
     var nums = $$('[data-count]');
     if (!nums.length) return;
@@ -454,5 +454,31 @@
       var onChange = function () { if (pref() === 'system') apply('system'); };
       if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
     }
+  })();
+
+  /* ===== เปลี่ยนหน้าแบบนุ่มนวล: กดลิงก์ในเว็บ → เนื้อหาจางออก → ไปหน้าใหม่ (หน้าใหม่ค่อย ๆ จางเข้า) ===== */
+  (function () {
+    if (reduceMotion) return;
+    var LEAVE_MS = 260;
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-lightbox')) return;
+      var url;
+      try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      // ข้ามลิงก์ในหน้าเดียวกัน (#...), ไฟล์ดาวน์โหลด, รูปและหลังบ้าน
+      if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+      if (/\/(downloads|news\/attachments|media|backend)\//.test(url.pathname) || /\/backend$/.test(url.pathname)) return;
+      e.preventDefault();
+      document.body.classList.add('page-leaving');
+      setTimeout(function () { location.href = url.href; }, LEAVE_MS);
+    });
+
+    // กดย้อนกลับแล้วเบราว์เซอร์ดึงหน้าเดิมจาก cache → เอาสถานะจางออกออก
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) document.body.classList.remove('page-leaving');
+    });
   })();
 })();
