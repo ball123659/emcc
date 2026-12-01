@@ -6,26 +6,11 @@
 - PHP 8.3+, MySQL 8.0.16+ หรือ MariaDB 10.4+ (ฐานข้อมูล `webemcc`, `utf8mb4_general_ci`, เวลา Asia/Bangkok)
 - รันได้ทั้ง Windows (IIS / XAMPP) และ Linux, ไม่ต้อง build หน้าเว็บ (CSS/JS ล้วน ไลบรารีเก็บในเครื่องที่ `public/assets/vendor`)
 
-## เริ่มใช้งานบนเครื่อง dev
+## เริ่มทำงาน
 
-```bash
-composer install
-cp .env.example .env
-php spark key:generate
-php spark migrate --all
-php spark db:seed DatabaseSeeder
-php spark serve
-```
-
-เปิด http://localhost:8080/backend แล้วเข้าสู่ระบบด้วย `developer` / `passwordemcc` (ระบบบังคับตั้งรหัสใหม่ครั้งแรก)
-
-ตรวจความพร้อมของเครื่อง (php.ini, สิทธิ์โฟลเดอร์, ฐานข้อมูล, สแกนไวรัส):
-
-```bash
-php spark emcc:check
-```
-
-หลัง `git pull` ทุกครั้ง: `composer install` → `php spark migrate --all`
+1. [ติดตั้งเว็บบนเครื่อง dev](docs/LOCAL_SETUP.md) — clone โปรเจกต์ ตั้งค่า PHP และฐานข้อมูล เปิดหน้าเว็บและล็อกอินหลังบ้านครั้งแรก
+2. [ทำงานสองคนด้วย Git](docs/GIT_WORKFLOW.md) — เลือก branch ของตัวเอง เช็ก `main` ก่อน pull และก่อน push แล้วส่งงานให้รีวิวผ่าน PR
+3. [ติดตั้งบนเซิร์ฟเวอร์](docs/DEPLOY.md) — ตั้งค่า production, IIS, HTTPS และการสำรองข้อมูล
 
 ## โครงสร้างโค้ด
 
@@ -58,7 +43,3 @@ vendor/bin/phpunit
 ```
 
 ใช้ฐานข้อมูลทดสอบแยก (ตั้ง `database.tests.*` ใน `.env`) — ฐานนั้นจะถูกล้างทุกเทสต์
-
-## ติดตั้งบนเซิร์ฟเวอร์
-
-ดู [docs/DEPLOY.md](docs/DEPLOY.md)
