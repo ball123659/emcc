@@ -421,4 +421,38 @@
       sorted.forEach(function (r) { table.insertBefore(r, empty); });
     });
   })();
+
+  /* ===== โหมดสี: สว่าง → มืด → ตามเครื่อง (จำไว้ใน localStorage) ===== */
+  (function () {
+    var root = document.documentElement;
+    var btn = $('[data-theme-toggle]');
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    var labels = {};
+    try { labels = JSON.parse(btn ? btn.getAttribute('data-labels') : '{}'); } catch (e) { /* ignore */ }
+
+    function pref() { return root.getAttribute('data-theme-pref') || 'system'; }
+    function apply(p) {
+      root.setAttribute('data-theme-pref', p);
+      root.classList.toggle('dark', p === 'dark' || (p === 'system' && !!mq && mq.matches));
+      if (btn) {
+        var text = labels[p] || p;
+        btn.setAttribute('title', text);
+        btn.setAttribute('aria-label', text);
+      }
+    }
+    apply(pref());
+    if (btn) {
+      btn.addEventListener('click', function () {
+        // จาก "ตามเครื่อง" → สลับไปโหมดตรงข้ามกับที่เห็นอยู่ จะได้เห็นผลทันที
+        var cur = pref();
+        var next = cur === 'system' ? (root.classList.contains('dark') ? 'light' : 'dark') : (cur === 'light' ? 'dark' : 'system');
+        try { localStorage.setItem('emcc.site.theme', next); } catch (e) { /* ใช้ได้เฉพาะหน้านี้ */ }
+        apply(next);
+      });
+    }
+    if (mq) {
+      var onChange = function () { if (pref() === 'system') apply('system'); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+    }
+  })();
 })();

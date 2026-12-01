@@ -823,8 +823,9 @@ img { max-width: 100%; display: block; }
 /* =========================================================
    โหมดมืด (ตามการตั้งค่าของเครื่องผู้ใช้)
    ========================================================= */
-@media (prefers-color-scheme: dark) {
-  :root {
+/* ใช้คลาส html.dark (ผู้ใช้เลือกเอง หรือตามเครื่อง) — ตั้งค่าใน <head> ของ layouts/site.php */
+html.dark { color-scheme: dark; }
+html.dark {
     --surface: #1d1830;
     --text: #e9e6f2;
     --muted: #a9a3bd;
@@ -840,31 +841,85 @@ img { max-width: 100%; display: block; }
     --shadow: 0 14px 36px rgba(0, 0, 0, .45);
     --shadow-lg: 0 24px 60px rgba(0, 0, 0, .55);
   }
-  .header, .cat-bar, .dl-toolbar, .drawer { background: rgba(29, 24, 48, .97); }
-  .news-section, .data-strip, .related, .how { background: var(--bg); }
-  .list-card, .article-card, .featured, .article-body, .aside-card, .dl-table, .sys-card, .step, .map-box, .popup, .empty-state, .rich-content th, .figure figcaption,
-  .logo, .mobile-toggle, .drawer-close, .share-btn, .search-box, .cat-tabs a, .dl-tabs button, .pagination a, .btn-outline, .attach-item { background: var(--surface); color: var(--text); }
-  .nav a, .drawer-nav a, .cat-tabs a, .dl-tabs button { color: var(--text); }
-  .cat-tabs a.active, .dl-tabs button.active, .pagination a.active { background: #704a9f; color: #fff; }
-  .rich-content, .about-intro p, .contact-card p, .lead { color: var(--text); }
-  .news-tag { background: #2a2440; color: var(--text); }
-  .aside-card.aside-tint { background: linear-gradient(135deg, var(--purple-tint), var(--surface)); }
-  .map-placeholder, .about-visual, .contact-map-static { background: linear-gradient(160deg, #241d3a 0%, #17302a 100%); }
-  .card-img .chip, .article-hero .chip { background: rgba(29, 24, 48, .9); }
-  .chip.watch { color: #f0c552; }
-  .preview-bar { background: #3a2f10; color: #f6d98a; border-color: #5c4a14; }
-  .footer { background: linear-gradient(95deg, #211633 0%, #170f25 50%, #0b2419 100%); }
-  .footer-wave path:last-child { fill: #211633; }
-  .btn-primary, .login-btn, .dl-btn, .news-cta, .popup-btn { color: #fff; }
-  .logo img, .intro-logo img { background: #fff; border-radius: 10px; }
-  /* สไลด์แรกเป็นภาพสว่าง: ใช้สีเดิม */
-  .slide-intro { --purple-dark: #4e3272; --purple: #704a9f; --muted: #5d6b7e; }
-  .has-hero .header:not(.scrolled) { background: transparent; }
-  .has-hero .header:not(.scrolled) .nav, .has-hero .header:not(.scrolled) .brand, .has-hero .header:not(.scrolled) .search-btn { background: rgba(29, 24, 48, .62); border-color: rgba(255, 255, 255, .15); }
-  .has-hero .header:not(.scrolled) .nav a:hover, .has-hero .header:not(.scrolled) .nav a.active { background: rgba(255, 255, 255, .14); }
-  .has-hero .header.scrolled { background: rgba(29, 24, 48, .96); }
-  .has-hero .header.scrolled .header-lang a { color: var(--text); }
-  .has-hero .header.scrolled .header-lang a.active { background: #704a9f; color: #fff; }
-  .contact-section { background: #0b0818; }
-  .popup img { background: #120e1f; }
-}
+html.dark .header,
+html.dark .cat-bar,
+html.dark .dl-toolbar,
+html.dark .drawer { background: rgba(29, 24, 48, .97); }
+html.dark .news-section,
+html.dark .data-strip,
+html.dark .related,
+html.dark .how { background: var(--bg); }
+html.dark .list-card,
+html.dark .article-card,
+html.dark .featured,
+html.dark .article-body,
+html.dark .aside-card,
+html.dark .dl-table,
+html.dark .sys-card,
+html.dark .step,
+html.dark .map-box,
+html.dark .popup,
+html.dark .empty-state,
+html.dark .rich-content th,
+html.dark .figure figcaption,
+html.dark .logo,
+html.dark .mobile-toggle,
+html.dark .drawer-close,
+html.dark .share-btn,
+html.dark .search-box,
+html.dark .cat-tabs a,
+html.dark .dl-tabs button,
+html.dark .pagination a,
+html.dark .btn-outline,
+html.dark .attach-item { background: var(--surface); color: var(--text); }
+html.dark .nav a,
+html.dark .drawer-nav a,
+html.dark .cat-tabs a,
+html.dark .dl-tabs button { color: var(--text); }
+html.dark .cat-tabs a.active,
+html.dark .dl-tabs button.active,
+html.dark .pagination a.active { background: #704a9f; color: #fff; }
+html.dark .rich-content,
+html.dark .about-intro p,
+html.dark .contact-card p,
+html.dark .lead { color: var(--text); }
+html.dark .news-tag { background: #2a2440; color: var(--text); }
+html.dark .aside-card.aside-tint { background: linear-gradient(135deg, var(--purple-tint), var(--surface)); }
+html.dark .map-placeholder,
+html.dark .about-visual,
+html.dark .contact-map-static { background: linear-gradient(160deg, #241d3a 0%, #17302a 100%); }
+html.dark .card-img .chip,
+html.dark .article-hero .chip { background: rgba(29, 24, 48, .9); }
+html.dark .chip.watch { color: #f0c552; }
+html.dark .preview-bar { background: #3a2f10; color: #f6d98a; border-color: #5c4a14; }
+html.dark .footer { background: linear-gradient(95deg, #211633 0%, #170f25 50%, #0b2419 100%); }
+html.dark .footer-wave path:last-child { fill: #211633; }
+html.dark .btn-primary,
+html.dark .login-btn,
+html.dark .dl-btn,
+html.dark .news-cta,
+html.dark .popup-btn { color: #fff; }
+html.dark .logo img { background: #fff; border-radius: 10px; }
+html.dark .has-hero .header:not(.scrolled) { background: transparent; }
+html.dark .has-hero .header:not(.scrolled) .nav,
+html.dark .has-hero .header:not(.scrolled) .brand,
+html.dark .has-hero .header:not(.scrolled) .search-btn { background: rgba(29, 24, 48, .62); border-color: rgba(255, 255, 255, .15); }
+html.dark .has-hero .header:not(.scrolled) .nav a:hover,
+html.dark .has-hero .header:not(.scrolled) .nav a.active { background: rgba(255, 255, 255, .14); }
+html.dark .has-hero .header.scrolled { background: rgba(29, 24, 48, .96); }
+html.dark .has-hero .header.scrolled .header-lang a { color: var(--text); }
+html.dark .has-hero .header.scrolled .header-lang a.active { background: #704a9f; color: #fff; }
+html.dark .contact-section { background: #0b0818; }
+html.dark .popup img { background: #120e1f; }
+/* สไลด์แรกเป็นภาพสว่าง: ใช้สีเดิมแม้อยู่ในโหมดมืด */
+html.dark .slide-intro { --purple-dark: #4e3272; --purple: #704a9f; --muted: #5d6b7e; }
+
+/* ปุ่มเลือกโหมดสี */
+.theme-btn { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--purple-dark); display: grid; place-items: center; cursor: pointer; transition: all .2s; padding: 0; }
+.theme-btn:hover { background: var(--purple-soft); transform: rotate(-15deg) scale(1.06); }
+.theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: none; }
+html[data-theme-pref="light"] .theme-btn .i-light, html[data-theme-pref="dark"] .theme-btn .i-dark, html[data-theme-pref="system"] .theme-btn .i-system { display: block; }
+.has-hero .theme-btn { background: rgba(255, 255, 255, .58); border-color: rgba(255, 255, 255, .7); backdrop-filter: blur(14px); }
+.has-hero .header.scrolled .theme-btn { background: var(--purple-soft); border-color: transparent; }
+html.dark .has-hero .header:not(.scrolled) .theme-btn { background: rgba(29, 24, 48, .62); border-color: rgba(255, 255, 255, .15); }
+@media (max-width: 720px) { .theme-btn { width: 40px; height: 40px; } }
