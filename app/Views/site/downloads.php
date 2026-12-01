@@ -69,9 +69,9 @@ $catIdx  = array_flip(array_column($categories, 'slug'));
                 </div>
                 <div class="dl-meta dl-type"><?= $isLink ? esc(t('ลิงก์', 'Link')) : esc(strtoupper((string) $item['file_extension'])) ?></div>
                 <div class="dl-meta dl-size"><?= $isLink ? '–' : esc(human_size((int) $item['file_size'])) ?></div>
-                <div class="dl-meta dl-date"><?= esc(site_date($item['updated_at'] ?? $item['created_at'])) ?><small class="dl-hits">⬇ <?= esc(t(number_format((int) $item['download_count']) . ' ครั้ง', number_format((int) $item['download_count']) . ' times')) ?></small></div>
+                <div class="dl-meta dl-date"><?= esc(site_date($item['updated_at'] ?? $item['created_at'])) ?><small class="dl-hits"><?= esc(t(number_format((int) $item['download_count']) . ' ครั้ง', number_format((int) $item['download_count']) . ' times')) ?></small></div>
                 <a class="dl-btn" href="<?= esc($item['url'], 'attr') ?>"<?= $isLink ? ' target="_blank" rel="noopener noreferrer"' : '' ?> aria-label="<?= esc(($isLink ? t('เปิดลิงก์: ', 'Open link: ') : t('ดาวน์โหลด: ', 'Download: ')) . loc($item, 'title'), 'attr') ?>">
-                    <?= $isLink ? '↗ ' . esc(t('เปิดลิงก์', 'Open')) : '⬇ ' . esc(t('ดาวน์โหลด', 'Download')) ?>
+                    <?= ui_icon($isLink ? 'external' : 'download') ?><span><?= esc($isLink ? t('เปิดลิงก์', 'Open link') : t('ดาวน์โหลด', 'Download')) ?></span>
                 </a>
             </div>
             <?php endforeach ?>

@@ -28,7 +28,7 @@ try {
         <div class="nf-latest">
             <h2><?= esc(t('ข่าวล่าสุด', 'Latest news')) ?></h2>
             <?php foreach ($latest as $item): ?>
-            <a class="list-item" href="<?= esc(news_url($item), 'attr') ?>"><div><strong><?= esc(loc($item, 'title')) ?></strong><small><?= esc(site_date($item['published_at'])) ?></small></div><span class="download-btn" aria-hidden="true">→</span></a>
+            <a class="list-item" href="<?= esc(news_url($item), 'attr') ?>"><div><strong><?= esc(loc($item, 'title')) ?></strong><small><?= esc(site_date($item['published_at'])) ?></small></div><span class="dl-action"><?= ui_icon('eye') ?><span><?= esc(t('อ่าน', 'Read')) ?></span></span></a>
             <?php endforeach ?>
         </div>
         <?php endif ?>

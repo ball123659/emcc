@@ -277,7 +277,7 @@ img { max-width: 100%; display: block; }
 /* แผนที่ — พื้นที่ของระบบแผนที่ (dev อีกคน) */
 .map-section { padding: 40px 0 60px; }
 .map-fullbleed { width: min(1600px, calc(100% - 40px)); margin: 0 auto; }
-.map-box { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow-lg); overflow: hidden; min-height: clamp(420px, 70vh, 1040px); }
+.map-box { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow-lg); overflow: hidden; min-height: clamp(300px, 40vh, 480px); }
 .map-placeholder {
   position: absolute; inset: 0;
   display: grid; place-content: center; justify-items: center; gap: 8px;
@@ -798,15 +798,12 @@ html.dark .contact-map { filter: brightness(.88) saturate(.9); }
 .quick-card > * { position: relative; }
 .quick-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
 .quick-card:hover::before { opacity: 1; }
-.quick-card:hover strong, .quick-card:hover small, .quick-card:hover .quick-arrow { color: #fff; }
+.quick-card:hover strong, .quick-card:hover small { color: #fff; }
 .quick-icon { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; background: var(--purple-soft); flex-shrink: 0; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
 .quick-card:nth-child(even) .quick-icon { background: var(--green-soft); }
 .quick-card:hover .quick-icon { transform: rotate(-8deg) scale(1.12); background: rgba(255, 255, 255, .92); }
 .quick-card strong { display: block; color: var(--purple-dark); font-size: 15px; font-weight: 600; transition: color .25s; }
 .quick-card small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; transition: color .25s; }
-.quick-arrow { margin-left: auto; color: var(--purple); font-size: 18px; transition: transform .25s, color .25s; }
-.quick-card:hover .quick-arrow { transform: translateX(4px); }
-
 
 /* ----- ข่าวเด่น + ข่าวเล็ก ----- */
 .news-showcase { display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px; align-items: start; }
@@ -912,8 +909,7 @@ html.dark .contact-map { filter: brightness(.88) saturate(.9); }
   .quick-grid { gap: 10px; }
   .quick-card { padding: 14px; gap: 10px; flex-direction: column; align-items: flex-start; }
   .quick-icon { width: 42px; height: 42px; font-size: 20px; }
-  .quick-arrow { display: none; }
-  .news-showcase .news-grid { grid-template-columns: 1fr; }
+    .news-showcase .news-grid { grid-template-columns: 1fr; }
   .search-btn { width: 40px; height: 40px; }
   .to-top { right: 14px; bottom: 14px; width: 46px; height: 46px; }
   .search-panel .btn { display: none; }
@@ -1025,3 +1021,20 @@ html.dark .has-hero .header:not(.scrolled) .theme-btn { background: rgba(29, 24,
 html.dark .c-blue { background: #1b2c44; color: #8cc4ff; }
 html.dark .ab-orbit-ring.r2 { background: radial-gradient(circle, rgba(23, 53, 40, .8), transparent 70%); }
 html.dark .ab-orbit-core img { background: #fff; border-radius: 50%; padding: 6px; }
+
+/* ปุ่มดาวน์โหลด/เปิดลิงก์ (ไอคอน + ข้อความ) */
+.ui-icon { width: 16px; height: 16px; flex-shrink: 0; }
+.dl-item { gap: 14px; }
+.dl-item .grow { display: block; }
+.dl-action { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--purple); font-size: 13px; font-weight: 600; background: var(--surface, #fff); transition: background .2s, color .2s, border-color .2s, transform .2s; }
+.list-item:hover .dl-action { background: var(--purple); border-color: var(--purple); color: #fff; }
+.list-item:hover .dl-action .ui-icon { animation: nudge .6s ease; }
+@keyframes nudge { 40% { transform: translateY(2px); } }
+.dl-btn .ui-icon { width: 15px; height: 15px; }
+@media (max-width: 520px) { .dl-action > span { display: none; } .dl-action { padding: 9px; } }
+
+/* ปุ่มเข้าสู่ระบบ (สำหรับเจ้าหน้าที่) — ลดความเด่นลง ไม่แย่งความสนใจจากเมนูของผู้เข้าชม */
+.nav .login-btn, .drawer-nav a.login-btn { background: transparent !important; color: var(--purple) !important; border: 1px solid var(--line); box-shadow: none; padding: 8px 14px !important; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.nav .login-btn:hover, .drawer-nav a.login-btn:hover { background: var(--purple-soft) !important; color: var(--purple-dark) !important; }
+.drawer-nav a.login-btn { justify-content: center; }
+.login-btn .ui-icon { width: 15px; height: 15px; }

@@ -78,7 +78,7 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
                 <a class="attach-item" href="<?= site_url('news/attachments/' . $att['id']) ?>">
                     <span class="file-ico <?= esc($badge['class'], 'attr') ?>"><?= esc($badge['label']) ?></span>
                     <span class="file-name"><strong><?= esc(loc($att, 'title')) ?></strong><span><?= esc(human_size((int) $att['file_size'])) ?></span></span>
-                    <span class="dl-btn">⬇ <?= esc(t('ดาวน์โหลด', 'Download')) ?></span>
+                    <span class="dl-btn"><?= ui_icon('download') ?><span><?= esc(t('ดาวน์โหลด', 'Download')) ?></span></span>
                 </a>
                 <?php endforeach ?>
             </div>

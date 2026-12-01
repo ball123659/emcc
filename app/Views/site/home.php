@@ -72,7 +72,6 @@ $enLine = 'Environmental Monitoring & Control Center:';
         <a class="quick-card" href="<?= esc($href, 'attr') ?>">
             <span class="quick-icon" aria-hidden="true"><?= $ico ?></span>
             <span><strong><?= esc($label) ?></strong><small><?= esc($text) ?></small></span>
-            <span class="quick-arrow" aria-hidden="true">→</span>
         </a>
         <?php endforeach ?>
     </div>
@@ -147,16 +146,8 @@ $enLine = 'Environmental Monitoring & Control Center:';
                 <h3><?= esc(t('ดาวน์โหลดข้อมูลและเอกสาร', 'Downloads & Documents')) ?></h3>
                 <a class="see-all" href="<?= site_url('downloads') ?>"><?= esc(t('ดูทั้งหมด →', 'See all →')) ?></a>
             </div>
-            <?php foreach ($downloads as $item):
-                $isLink = $item['type'] === 'link';
-            ?>
-            <a class="list-item" href="<?= esc($item['url'], 'attr') ?>"<?= $isLink ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
-                <div>
-                    <strong><?= esc(loc($item, 'title')) ?></strong><?= new_badge($item['created_at']) ?>
-                    <small><?= esc(implode(' · ', array_filter([$item['category_name'], $isLink ? t('ลิงก์ภายนอก', 'External link') : strtoupper((string) $item['file_extension']) . ' ' . human_size((int) $item['file_size'])]))) ?></small>
-                </div>
-                <span class="download-btn" aria-hidden="true"><?= $isLink ? '↗' : '⬇' ?></span>
-            </a>
+            <?php foreach ($downloads as $item): ?>
+            <?= view('site/partials/download_item', ['item' => $item]) ?>
             <?php endforeach ?>
         </div>
     </div>

@@ -37,15 +37,8 @@
         <?php if ($downloads !== []): ?>
         <div class="section-head" style="margin-top:44px"><h2><?= esc(t('เอกสารดาวน์โหลด', 'Documents')) ?> <span class="count-pill"><?= count($downloads) ?></span></h2></div>
         <div class="list-card">
-            <?php foreach ($downloads as $item): $isLink = $item['type'] === 'link'; $badge = file_badge($item['file_extension'], $isLink); ?>
-            <a class="list-item" href="<?= esc($item['url'], 'attr') ?>"<?= $isLink ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
-                <span class="file-ico <?= esc($badge['class'], 'attr') ?>" aria-hidden="true"><?= esc($badge['label']) ?></span>
-                <div class="grow">
-                    <strong><?= esc(loc($item, 'title')) ?></strong>
-                    <small><?= esc($item['category_name']) ?></small>
-                </div>
-                <span class="download-btn" aria-hidden="true"><?= $isLink ? '↗' : '⬇' ?></span>
-            </a>
+            <?php foreach ($downloads as $item): ?>
+            <?= view('site/partials/download_item', ['item' => $item]) ?>
             <?php endforeach ?>
         </div>
         <?php endif ?>
