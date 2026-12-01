@@ -53,8 +53,11 @@ $socials = array_filter([
     <meta property="og:site_name" content="EMCC">
     <meta property="og:title" content="<?= esc($title, 'attr') ?>">
     <meta property="og:description" content="<?= esc(mb_strimwidth(strip_tags((string) $desc), 0, 200, '…'), 'attr') ?>">
-    <?php if (! empty($ogImage)): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
-    <link rel="icon" href="<?= base_url('favicon.svg') ?>">
+    <meta property="og:image" content="<?= esc(! empty($ogImage) ? $ogImage : base_url('assets/img/icon-512.png'), 'attr') ?>">
+    <link rel="icon" href="<?= base_url('favicon.ico') ?>" sizes="any">
+    <link rel="icon" type="image/png" href="<?= base_url('favicon.png') ?>">
+    <link rel="apple-touch-icon" href="<?= base_url('apple-touch-icon.png') ?>">
+    <link rel="manifest" href="<?= base_url('site.webmanifest') ?>">
     <link rel="stylesheet" href="<?= $version('fonts/prompt/prompt.css') ?>">
     <link rel="stylesheet" href="<?= $version('assets/css/site.css') ?>">
 </head>
@@ -86,7 +89,7 @@ $socials = array_filter([
 <header class="header" data-header>
     <div class="container header-inner">
         <a class="brand" href="<?= site_url('/') ?>">
-            <div class="logo"><img src="<?= base_url('assets/img/ieat-logo.jpg') ?>" alt="<?= esc(t('ตราการนิคมอุตสาหกรรมแห่งประเทศไทย', 'Industrial Estate Authority of Thailand logo'), 'attr') ?>" width="62" height="62"></div>
+            <div class="logo"><img src="<?= base_url('assets/img/ieat-logo.png') ?>" alt="<?= esc(t('ตราการนิคมอุตสาหกรรมแห่งประเทศไทย', 'Industrial Estate Authority of Thailand logo'), 'attr') ?>" width="62" height="62"></div>
             <div class="brand-text">
                 <strong><?= esc($siteName) ?></strong>
                 <span>Industrial Emission &amp; Wastewater Monitoring</span>

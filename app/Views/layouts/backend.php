@@ -18,7 +18,9 @@ $initial     = mb_substr(trim((string) ($user['first_name'] ?? '')) ?: (string) 
     <meta name="upload-max" content="<?= (int) ini_bytes((string) ini_get('upload_max_filesize')) ?>">
     <meta name="post-max" content="<?= (int) ini_bytes((string) ini_get('post_max_size')) ?>">
     <title><?= esc($title) ?> - EMCC Backend</title>
-    <link rel="icon" href="<?= base_url('favicon.svg') ?>">
+    <link rel="icon" href="<?= base_url('favicon.ico') ?>" sizes="any">
+    <link rel="icon" type="image/png" href="<?= base_url('favicon.png') ?>">
+    <link rel="apple-touch-icon" href="<?= base_url('apple-touch-icon.png') ?>">
     <link rel="stylesheet" href="<?= $version('fonts/prompt/prompt.css') ?>">
     <link rel="stylesheet" href="<?= $version('assets/vendor/flatpickr/flatpickr.min.css') ?>">
     <?= $this->renderSection('styles') ?>
@@ -32,7 +34,7 @@ $initial     = mb_substr(trim((string) ($user['first_name'] ?? '')) ?: (string) 
     <button type="button" class="icon-btn sidebar-toggle" data-sidebar-toggle aria-label="ซ่อน/แสดงเมนู" title="ซ่อน/แสดงเมนู">
         <?= icon('chevron-left', 'icon icon-collapse') ?><?= icon('bars-3', 'icon icon-expand') ?>
     </button>
-    <a class="brand" href="<?= site_url('backend') ?>">EMCC Backend</a>
+    <a class="brand" href="<?= site_url('backend') ?>"><img class="brand-mark" src="<?= base_url('assets/img/ieat-mark.png') ?>" alt="" width="30" height="30">EMCC Backend</a>
     <div class="topbar-spacer"></div>
     <?php if ($user && ! $user['must_change_password']): ?>
     <button type="button" class="icon-btn search-toggle" data-search-toggle aria-label="ค้นหา" title="ค้นหา"><?= icon('magnifying-glass') ?></button>

@@ -20,6 +20,7 @@ if (! $isBackend) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>ไม่พบหน้าที่ต้องการ</title>
+    <link rel="icon" href="<?= base_url('favicon.ico') ?>" sizes="any">
     <link rel="stylesheet" href="<?= base_url('fonts/prompt/prompt.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/admin.css') ?>">
 </head>
