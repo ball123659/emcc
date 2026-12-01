@@ -157,4 +157,3 @@ $svg = static fn (string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' .
     </div>
 </section>
 <?= $this->endSection() ?>
-

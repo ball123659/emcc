@@ -56,4 +56,3 @@ Copyright (c) 2013, salesforce.com
 
 public/assets/vendor/sortable/Sortable.min.js
 ! Sortable 1.15.6 - MIT | git://github.com/SortableJS/Sortable.git
-
