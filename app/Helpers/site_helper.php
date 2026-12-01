@@ -134,3 +134,50 @@ if (! function_exists('file_badge')) {
         };
     }
 }
+
+if (! function_exists('is_new')) {
+    /**
+     * ลงไม่เกิน $days วัน → แสดงป้าย "ใหม่"
+     */
+    function is_new(?string $date, int $days = 7): bool
+    {
+        $ts = $date ? strtotime($date) : false;
+
+        return $ts !== false && $ts <= time() && $ts >= strtotime('-' . $days . ' days');
+    }
+}
+
+if (! function_exists('read_minutes')) {
+    /**
+     * เวลาอ่านโดยประมาณ (นาที) — ภาษาไทยไม่เว้นวรรคจึงนับจากจำนวนตัวอักษร (~700 ตัว/นาที)
+     */
+    function read_minutes(?string $html): int
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+        return max(1, (int) ceil(mb_strlen($text) / 700));
+    }
+}
+
+if (! function_exists('new_badge')) {
+    function new_badge(?string $date): string
+    {
+        return is_new($date) ? '<span class="new-badge">' . esc(t('ใหม่', 'NEW')) . '</span>' : '';
+    }
+}
+
+if (! function_exists('ui_icon')) {
+    /**
+     * ไอคอนเส้น (SVG) สำหรับหน้าบ้าน: download / external / eye
+     */
+    function ui_icon(string $name): string
+    {
+        $paths = [
+            'download' => '<path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+            'external' => '<path d="M14 4h6v6m0-6L10 14"/><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>',
+            'eye'      => '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+        ];
+
+        return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';
+    }
+}

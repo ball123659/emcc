@@ -597,3 +597,14 @@ html.dark .auth-card .brand-name, html.dark .auth-card h1 { color: var(--text); 
 html.dark .theme-switch button.is-active { color: #c9a8f0; }
 .theme-switch .icon { width: 1.25rem; height: 1.25rem; }
 html.dark .brand { color: var(--text); }
+
+/* โลโก้ กนอ. */
+.brand { display: inline-flex; align-items: center; gap: .55rem; }
+.brand-mark { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; }
+.auth-brand-logo img { width: 4.25rem; height: 4.25rem; object-fit: contain; background: #fff; padding: .35rem; border-radius: 1rem; box-shadow: 0 8px 20px rgba(0, 0, 0, .18); }
+.auth-brand-logo span { display: flex; flex-direction: column; line-height: 1.25; }
+.auth-brand-logo small { font-size: .78rem; font-weight: 400; opacity: .85; }
+.auth-card-logo { display: block; width: 72px; height: 72px; object-fit: contain; margin: 0 auto .5rem; }
+
+/* ปุ่มบันทึกติดขอบล่างจอ — ฟอร์มยาว (เช่น ข่าว) กดบันทึกได้โดยไม่ต้องเลื่อนลงสุด */
+.form-actions { position: sticky; bottom: 0; z-index: 20; margin-top: 1.5rem; padding: .85rem 1rem; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line); box-shadow: 0 -8px 20px rgba(42, 27, 69, .06); border-radius: .75rem .75rem 0 0; }

@@ -482,3 +482,13 @@ if (! function_exists('sparkline')) {
             . '<polyline points="' . $line . '" class="sparkline-line"/></svg>';
     }
 }
+
+if (! function_exists('as_string')) {
+    /**
+     * แปลงค่าจากผู้ใช้เป็นข้อความ — array/object ได้ '' (กัน Array to string conversion)
+     */
+    function as_string(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+}

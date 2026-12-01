@@ -18,12 +18,12 @@ class News extends BackendController
 
     public function index()
     {
-        $tab = (string) $this->request->getGet('tab');
+        $tab = $this->getStr('tab');
         $tab = in_array($tab, ['draft', 'published', 'scheduled', 'hidden', 'trashed'], true) ? $tab : 'all';
         $q   = $this->searchTerm();
 
         $category = (int) $this->request->getGet('category') ?: null;
-        $pinned   = (string) $this->request->getGet('pinned');
+        $pinned   = $this->getStr('pinned');
 
         $tabs = ['all' => ['label' => 'ทั้งหมด', 'count' => (new NewsModel())->countAllResults(), 'color' => 'primary']];
 
@@ -71,8 +71,8 @@ class News extends BackendController
 
     protected function sorting(array $allowed, string $default): array
     {
-        $sort = (string) $this->request->getGet('sort');
-        $dir  = strtolower((string) $this->request->getGet('dir')) === 'asc' ? 'asc' : 'desc';
+        $sort = $this->getStr('sort');
+        $dir  = strtolower($this->getStr('dir')) === 'asc' ? 'asc' : 'desc';
 
         return in_array($sort, $allowed, true) ? [$sort, $dir] : [$default, 'desc'];
     }
@@ -125,8 +125,8 @@ class News extends BackendController
 
     private function save(?array $news)
     {
-        $rawTh = (string) $this->request->getPost('content_th');
-        $rawEn = (string) $this->request->getPost('content_en');
+        $rawTh = $this->postStr('content_th');
+        $rawEn = $this->postStr('content_en');
 
         $data = [
             'title_th'     => $this->input('title_th'),
@@ -137,7 +137,7 @@ class News extends BackendController
             'content_en'   => $rawEn,
             'cover_alt_th' => $this->input('cover_alt_th'),
             'cover_alt_en' => $this->input('cover_alt_en'),
-            'status'       => (string) $this->request->getPost('status'),
+            'status'       => $this->postStr('status'),
             'published_at' => $this->date('published_at'),
             'category_id'  => (int) $this->request->getPost('category_id') ?: null,
             'is_pinned'    => $this->bool('is_pinned'),
@@ -185,7 +185,7 @@ class News extends BackendController
         foreach (['images' => 'caption', 'gallery_new_meta' => 'caption', 'attachments' => 'title', 'attachment_new_meta' => 'title'] as $group => $prefix) {
             foreach ((array) $this->request->getPost($group) as $key => $row) {
                 foreach (['_th', '_en'] as $suffix) {
-                    if (mb_strlen(trim((string) ($row[$prefix . $suffix] ?? ''))) > 255) {
+                    if (mb_strlen(trim(as_string($row[$prefix . $suffix] ?? ''))) > 255) {
                         $errors["{$group}.{$key}.{$prefix}{$suffix}"] = 'ยาวได้ไม่เกิน 255 ตัวอักษร';
                     }
                 }
@@ -193,7 +193,7 @@ class News extends BackendController
         }
 
         foreach ((array) $this->request->getPost('attachments') as $id => $row) {
-            if (($row['delete'] ?? '0') !== '1' && trim((string) ($row['title_th'] ?? '')) === '') {
+            if (($row['delete'] ?? '0') !== '1' && trim(as_string($row['title_th'] ?? '')) === '') {
                 $errors["attachments.{$id}.title_th"] = 'กรุณาตั้งชื่อไฟล์ที่จะแสดงบนหน้าเว็บ';
             }
         }

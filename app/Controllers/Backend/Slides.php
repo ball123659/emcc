@@ -63,7 +63,7 @@ class Slides extends HighlightController
 
     private function save(?array $slide)
     {
-        $linkType = (string) $this->request->getPost('link_type');
+        $linkType = $this->postStr('link_type');
         $data     = [
             'title'        => $this->input('title'),
             'alt_th'       => $this->input('alt_th'),

@@ -24,8 +24,8 @@ class Auth extends BackendController
             return $this->backWithErrors(['username' => 'ลองเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่'], null);
         }
 
-        $username = (string) $this->request->getPost('username');
-        $password = (string) $this->request->getPost('password');
+        $username = $this->postStr('username');
+        $password = $this->postStr('password');
         $errors   = [];
 
         if (trim($username) === '') {
@@ -80,8 +80,8 @@ class Auth extends BackendController
             return redirect()->to(site_url('backend/profile'));
         }
 
-        $password = (string) $this->request->getPost('password');
-        $errors   = self::passwordErrors($password, (string) $this->request->getPost('password_confirmation'), $user);
+        $password = $this->postStr('password');
+        $errors   = self::passwordErrors($password, $this->postStr('password_confirmation'), $user);
 
         if ($errors !== []) {
             return $this->backWithErrors($errors, null);

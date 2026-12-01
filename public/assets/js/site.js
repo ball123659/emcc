@@ -6,6 +6,58 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ===== ความยินยอมคุกกี้ =====
+     emcc.consent = { v: 1, prefs: true|false, at: 'YYYY-MM-DD' }
+     prefs = อนุญาตให้จำโหมดสี / การปิดป๊อปอัป (คุกกี้การตั้งค่า) */
+  var CONSENT_KEY = 'emcc.consent';
+  var PREF_KEYS = ['emcc.site.theme', 'emcc.popup.skip'];
+  function readConsent() {
+    try { var c = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null'); return c && c.v === 1 ? c : null; } catch (e) { return null; }
+  }
+  function prefsAllowed() { var c = readConsent(); return !!(c && c.prefs); }
+  function saveConsent(prefs) {
+    try {
+      localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: 1, prefs: !!prefs, at: new Date().toISOString().slice(0, 10) }));
+      if (!prefs) PREF_KEYS.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) { /* เบราว์เซอร์ปิด storage */ }
+  }
+
+  (function () {
+    var banner = $('[data-cookie-banner]');
+    var modal = $('[data-cookie-modal]');
+    if (!banner || !modal) return;
+    var pref = $('[data-cookie-pref]', modal);
+    var opener = null;
+
+    function hideBanner() { banner.classList.remove('show'); setTimeout(function () { banner.hidden = true; }, 300); }
+    function openModal() {
+      opener = document.activeElement;
+      pref.checked = readConsent() ? prefsAllowed() : true;
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      pref.focus();
+    }
+    function closeModal() {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.style.overflow = '';
+      if (opener && opener.focus) opener.focus();
+    }
+    function decide(prefs) { saveConsent(prefs); hideBanner(); closeModal(); }
+
+    if (!readConsent()) {
+      banner.hidden = false;
+      requestAnimationFrame(function () { banner.classList.add('show'); });
+    }
+    $('[data-cookie-accept]', banner).addEventListener('click', function () { decide(true); });
+    $('[data-cookie-necessary]', banner).addEventListener('click', function () { decide(false); });
+    $('[data-cookie-open]', banner).addEventListener('click', openModal);
+    $$('[data-cookie-settings]').forEach(function (b) { b.addEventListener('click', openModal); });
+    $$('[data-cookie-close]', modal).forEach(function (b) { b.addEventListener('click', closeModal); });
+    $('[data-cookie-save]', modal).addEventListener('click', function () { decide(pref.checked); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+  })();
+
   /* ===== เมนูมือถือ ===== */
   (function () {
     var drawer = $('#drawer');
@@ -158,6 +210,7 @@
     function remember() {
       try {
         var ids = skipped.concat(popups.map(function (p) { return p.getAttribute('data-popup'); }));
+        if (!prefsAllowed()) return; // ไม่ได้อนุญาตคุกกี้การตั้งค่า: ไม่จำ (ปิดได้เฉพาะครั้งนี้)
         localStorage.setItem(KEY, JSON.stringify({ date: today, ids: ids.filter(function (v, i) { return ids.indexOf(v) === i; }) }));
       } catch (e) { /* ignore */ }
     }
@@ -191,7 +244,8 @@
       });
     });
 
-    show(0);
+    // หน่วงให้ผู้เข้าชมเห็นสไลด์แรกก่อน แล้วจึงแสดง popup
+    setTimeout(function () { show(0); }, reduceMotion ? 0 : 2500);
   })();
 
   /* ===== ดาวน์โหลด: กรองตามหมวดและค้นหา ===== */
@@ -294,5 +348,208 @@
       });
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  })();
+
+  /* ===== ค่อย ๆ โผล่ขึ้นตอนเลื่อนถึง (เฉพาะเมื่อมี JS และไม่ได้ปิด animation) ===== */
+  (function () {
+    var sel = '.section-title, .section-head, .quick-card, .news-lead, .news-card, .article-card, .featured, .list-item, .dl-row:not(.dl-head), .ab-point, .ab-orbit, .ab-sys, .stat, .contact-card, .aside-card, .gallery figure, .attach-item, .contact-block, .contact-map-wrap, .nf-latest';
+    var items = $$(sel);
+    if (!items.length) return;
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    items.forEach(function (el) {
+      var siblings = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+      el.classList.add('reveal');
+      el.style.setProperty('--d', Math.min(siblings, 8) * 70 + 'ms');
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+  })();
+
+  /* ===== ตัวเลขวิ่งขึ้น (ใช้กับ [data-count]) ===== */
+  (function () {
+    var nums = $$('[data-count]');
+    if (!nums.length) return;
+    var fmt = function (n) { return Math.round(n).toLocaleString(); };
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    nums.forEach(function (el) { el.textContent = '0'; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        var el = e.target, target = parseInt(el.getAttribute('data-count'), 10) || 0, t0 = null, dur = 1600;
+        (function step(ts) {
+          if (t0 === null) t0 = ts;
+          var p = Math.min(1, (ts - t0) / dur);
+          el.textContent = fmt(target * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) window.requestAnimationFrame(step);
+        })(performance.now());
+      });
+    }, { threshold: 0.4 });
+    nums.forEach(function (el) { io.observe(el); });
+  })();
+
+  /* ===== รูปค่อย ๆ ชัดขึ้นเมื่อโหลดเสร็จ ===== */
+  $$('main img').forEach(function (img) {
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add('fade-img');
+    var done = function () { img.classList.add('loaded'); };
+    img.addEventListener('load', done);
+    img.addEventListener('error', done);
+  });
+
+  /* ===== ช่องค้นหาทั้งเว็บ ===== */
+  (function () {
+    var box = $('[data-search]');
+    if (!box) return;
+    var input = $('input', box);
+    var opener = null;
+    function open() {
+      opener = document.activeElement;
+      box.hidden = false;
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(function () { box.classList.add('open'); input.focus(); });
+    }
+    function close() {
+      if (box.hidden) return;
+      box.classList.remove('open');
+      box.hidden = true;
+      document.body.style.overflow = '';
+      if (opener && opener.focus) opener.focus();
+    }
+    $$('[data-search-open]').forEach(function (b) { b.addEventListener('click', open); });
+    $$('[data-search-close]', box).forEach(function (b) { b.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+      if (e.key === '/' && box.hidden && !/input|textarea|select/i.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); open(); }
+    });
+  })();
+
+  /* ===== ปุ่มกลับขึ้นด้านบน + แถบความคืบหน้าการอ่าน ===== */
+  (function () {
+    var btn = $('[data-to-top]');
+    var ring = $('[data-to-top-ring]');
+    var bar = $('[data-read-progress]');
+    var article = $('[data-article]');
+    var C = 2 * Math.PI * 21;
+    if (ring) { ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C; }
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      if (btn) btn.classList.toggle('show', window.scrollY > 500);
+      if (ring) ring.style.strokeDashoffset = C * (1 - p);
+      if (bar && article) {
+        var r = article.getBoundingClientRect();
+        var total = r.height - window.innerHeight * 0.6;
+        var q = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+        bar.style.transform = 'scaleX(' + q + ')';
+      }
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    if (btn) btn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); });
+  })();
+
+  /* ===== ดาวน์โหลด: เรียงลำดับ ===== */
+  (function () {
+    var select = $('[data-dl-sort]');
+    var table = $('.dl-table');
+    if (!select || !table) return;
+    var rows = $$('.dl-row[data-cat]', table);
+    var original = rows.slice();
+    var empty = $('[data-dl-empty]', table);
+    select.addEventListener('change', function () {
+      var v = select.value;
+      var sorted = v === 'default' ? original.slice() : rows.slice().sort(function (a, b) {
+        if (v === 'date') return (b.getAttribute('data-date') || '').localeCompare(a.getAttribute('data-date') || '');
+        if (v === 'count') return (parseInt(b.getAttribute('data-hits'), 10) || 0) - (parseInt(a.getAttribute('data-hits'), 10) || 0);
+        return (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '', document.documentElement.lang);
+      });
+      sorted.forEach(function (r) { table.insertBefore(r, empty); });
+    });
+  })();
+
+  /* ===== โหมดสี: สว่าง → มืด → ตามเครื่อง (จำไว้ใน localStorage) ===== */
+  (function () {
+    var root = document.documentElement;
+    var btn = $('[data-theme-toggle]');
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    var labels = {};
+    try { labels = JSON.parse(btn ? btn.getAttribute('data-labels') : '{}'); } catch (e) { /* ignore */ }
+
+    function pref() { return root.getAttribute('data-theme-pref') || 'system'; }
+    function apply(p) {
+      root.setAttribute('data-theme-pref', p);
+      root.classList.toggle('dark', p === 'dark' || (p === 'system' && !!mq && mq.matches));
+      if (btn) {
+        var text = labels[p] || p;
+        btn.setAttribute('title', text);
+        btn.setAttribute('aria-label', text);
+        var label = btn.querySelector('[data-theme-label]');
+        if (label) label.textContent = text;
+      }
+    }
+    apply(pref());
+    if (btn) {
+      btn.addEventListener('click', function () {
+        // จาก "ตามเครื่อง" → สลับไปโหมดตรงข้ามกับที่เห็นอยู่ จะได้เห็นผลทันที
+        var cur = pref();
+        var next = cur === 'system' ? (root.classList.contains('dark') ? 'light' : 'dark') : (cur === 'light' ? 'dark' : 'system');
+        // จำโหมดสีเฉพาะเมื่ออนุญาตคุกกี้การตั้งค่า (ไม่อนุญาต = ใช้ได้เฉพาะหน้านี้)
+        try { if (prefsAllowed()) localStorage.setItem('emcc.site.theme', next); } catch (e) { /* ใช้ได้เฉพาะหน้านี้ */ }
+        apply(next);
+      });
+    }
+    if (mq) {
+      var onChange = function () { if (pref() === 'system') apply('system'); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+    }
+  })();
+
+  /* ===== เปลี่ยนหน้าแบบนุ่มนวล: กดลิงก์ในเว็บ → เนื้อหาจางออก → ไปหน้าใหม่ (หน้าใหม่ค่อย ๆ จางเข้า) ===== */
+  (function () {
+    if (reduceMotion) return;
+    var LEAVE_MS = 260;
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-lightbox')) return;
+      var url;
+      try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      // ข้ามลิงก์ในหน้าเดียวกัน (#...), ไฟล์ดาวน์โหลด, รูปและหลังบ้าน
+      if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+      if (/\/(downloads|news\/attachments|media|backend)\//.test(url.pathname) || /\/backend$/.test(url.pathname)) return;
+      e.preventDefault();
+      document.body.classList.add('page-leaving');
+      setTimeout(function () { location.href = url.href; }, LEAVE_MS);
+    });
+
+    // กดย้อนกลับแล้วเบราว์เซอร์ดึงหน้าเดิมจาก cache → เอาสถานะจางออกออก
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) document.body.classList.remove('page-leaving');
+    });
+  })();
+
+  /* ===== หน้าเกี่ยวกับ: เส้นการเดินทางของข้อมูลค่อย ๆ เติมเมื่อเลื่อนถึง ===== */
+  (function () {
+    var flow = $('[data-flow]');
+    if (!flow) return;
+    if (reduceMotion || !('IntersectionObserver' in window)) { flow.classList.add('in'); flow.style.setProperty('--p', 1); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      flow.classList.add('in');
+      requestAnimationFrame(function () { flow.style.setProperty('--p', 1); });
+    }, { threshold: 0.35 });
+    io.observe(flow);
   })();
 })();

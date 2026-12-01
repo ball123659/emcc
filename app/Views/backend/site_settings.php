@@ -37,7 +37,7 @@ use App\Models\SiteSettingModel;
                     <?php break; case 'image': ?>
                     <div class="span-full"><?= image_field('setting_image_' . $k, ['label' => $label, 'current' => $s['value_th'], 'removable' => true, 'hint' => 'ขนาดแนะนำตามการใช้งาน']) ?></div>
                     <?php break; default: ?>
-                    <?= text_field($nTh, ['label' => "{$label} (ไทย)", 'value' => $s['value_th'], 'maxlength' => 500]) ?>
+                    <?= text_field($nTh, ['label' => "{$label} (ไทย)", 'value' => $s['value_th'], 'maxlength' => 500, 'hint' => $k === 'map_embed_url' ? 'ลิงก์ของปุ่ม "เปิดใน Google Maps" ในหน้าติดต่อเรา — เปิด Google Maps ค้นหาสำนักงาน กด "แชร์" แล้ว "คัดลอกลิงก์" มาวาง (เว้นว่าง = ใช้พิกัดสำนักงานในระบบ)' : null]) ?>
                     <?= text_field($nEn, ['label' => "{$label} (อังกฤษ)", 'value' => $s['value_en'], 'maxlength' => 500, 'hint' => $enHint]) ?>
                 <?php endswitch ?>
             <?php endforeach ?>

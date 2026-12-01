@@ -18,7 +18,7 @@ abstract class HighlightController extends BackendController
 
     public function index()
     {
-        $tab   = (string) $this->request->getGet('tab');
+        $tab   = $this->getStr('tab');
         $tab   = in_array($tab, ['showing', 'scheduled', 'expired', 'disabled', 'trashed'], true) ? $tab : 'all';
         $q     = $this->searchTerm();
         $model = $this->model();
@@ -69,7 +69,7 @@ abstract class HighlightController extends BackendController
     public function toggle(int $id)
     {
         $row   = $this->findOr404($this->model(), $id);
-        $value = (string) $this->request->getPost('value') === '1' ? 1 : 0;
+        $value = $this->postStr('value') === '1' ? 1 : 0;
         $this->model()->update($id, ['is_active' => $value]);
         $row['is_active'] = $value;
         $status           = DisplayWindowModel::displayStatus($row);

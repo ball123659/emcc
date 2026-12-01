@@ -110,7 +110,7 @@ abstract class CategoryController extends BackendController
     public function toggle(int $id)
     {
         $this->findOr404($this->model(), $id);
-        $value = (string) $this->request->getPost('value') === '1' ? 1 : 0;
+        $value = $this->postStr('value') === '1' ? 1 : 0;
         $this->model()->update($id, ['is_active' => $value]);
 
         return $this->json(['message' => $value ? 'เปิดใช้งานหมวดแล้ว' : 'ปิดใช้งานหมวดแล้ว']);

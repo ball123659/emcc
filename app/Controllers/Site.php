@@ -28,15 +28,47 @@ class Site extends BaseController
             'hero'      => true,
             'slides'    => $this->slides(),
             'popups'    => (new PopupModel())->visible()->findAll(20),
-            'news'      => $this->withCategories((new NewsModel())->published()->findAll(8)),
+            'news'      => $this->withCategories((new NewsModel())->published()->findAll(5)),
             'downloads' => $this->downloadsWithCategories((new DownloadModel())->visible()->findAll(5)),
+        ]);
+    }
+
+    /**
+     * ค้นหาข่าวและเอกสาร (หน้าบ้าน)
+     */
+    public function search(): string
+    {
+        $q    = trim(mb_substr($this->getStr('q'), 0, 100));
+        $news = $downloads = [];
+
+        if (mb_strlen($q) >= 2) {
+            $news = $this->withCategories((new NewsModel())->published()
+                ->groupStart()->like('title_th', $q)->orLike('title_en', $q)->orLike('excerpt_th', $q)->orLike('excerpt_en', $q)->groupEnd()
+                ->findAll(31));
+
+            $downloads = $this->downloadsWithCategories((new DownloadModel())->visible()
+                ->groupStart()->like('title_th', $q)->orLike('title_en', $q)->orLike('description_th', $q)->orLike('description_en', $q)->groupEnd()
+                ->findAll(31));
+        }
+
+        // แสดงสูงสุดหมวดละ 30 รายการ — ถ้าเกินบอกผู้ใช้ให้ค้นให้แคบลง
+        $more      = count($news) > 30 || count($downloads) > 30;
+        $news      = array_slice($news, 0, 30);
+        $downloads = array_slice($downloads, 0, 30);
+
+        return view('site/search', [
+            'title'     => t('ค้นหา', 'Search'),
+            'q'         => $q,
+            'news'      => $news,
+            'downloads' => $downloads,
+            'more'      => $more,
         ]);
     }
 
     public function news(): string
     {
         $categories = (new NewsCategoryModel())->where('is_active', 1)->orderBy('sort_order')->orderBy('id')->findAll();
-        $slug       = trim((string) $this->request->getGet('category'));
+        $slug       = trim($this->getStr('category'));
         $category   = null;
 
         if ($slug !== '') {
@@ -68,10 +100,16 @@ class Site extends BaseController
         $rows     = $this->withCategories($model->findAll(self::NEWS_PER_PAGE, ($page - 1) * self::NEWS_PER_PAGE));
         $featured = $page === 1 && $category === null && $rows !== [] ? array_shift($rows) : null;
 
+        // แท็บหมวด: แสดงเฉพาะหมวดที่มีข่าวเผยแพร่อยู่
+        $used = array_flip(array_column(db_connect()->table('news')->select('category_id')->distinct()
+            ->where('status', NewsModel::STATUS_PUBLISHED)->where('published_at <=', date('Y-m-d H:i:s'))->where('deleted_at', null)
+            ->get()->getResultArray(), 'category_id'));
+        $tabs = array_values(array_filter($categories, static fn (array $c): bool => isset($used[$c['id']])));
+
         return view('site/news', [
             'title'      => $category !== null ? loc($category, 'name') : t('ข่าวสารและกิจกรรม', 'News & Activities'),
             'active'     => 'news',
-            'categories' => $categories,
+            'categories' => $tabs,
             'category'   => $category,
             'featured'   => $featured,
             'rows'       => $rows,
@@ -128,7 +166,7 @@ class Site extends BaseController
         $items      = $this->downloadsWithCategories((new DownloadModel())->visible()->findAll());
         $used       = array_flip(array_column($items, 'category_id'));
         $categories = array_values(array_filter(
-            (new DownloadCategoryModel())->orderBy('sort_order')->orderBy('id')->findAll(),
+            (new DownloadCategoryModel())->where('is_active', 1)->orderBy('sort_order')->orderBy('id')->findAll(),
             static fn (array $c): bool => isset($used[$c['id']]),
         ));
 
@@ -150,12 +188,23 @@ class Site extends BaseController
         return view('site/contact', ['title' => t('ติดต่อเรา', 'Contact'), 'active' => 'contact']);
     }
 
+    public function privacy(): string
+    {
+        return view('site/privacy', ['title' => t('นโยบายความเป็นส่วนตัว', 'Privacy Policy'), 'active' => '']);
+    }
+
+    public function cookies(): string
+    {
+        return view('site/cookies', ['title' => t('นโยบายคุกกี้', 'Cookie Policy'), 'active' => '']);
+    }
+
     public function lang(string $lang): RedirectResponse
     {
         $lang = $lang === 'en' ? 'en' : 'th';
 
+        // cookie ภาษาไม่ใช่ข้อมูลลับ: ตั้ง Secure ตามการเชื่อมต่อจริง (ถ้าบังคับ Secure บน http ระบบจะ error)
         return redirect()->to($this->backTo())
-            ->setCookie(SiteLocale::COOKIE, $lang, 365 * DAY, '', '/', '', null, true, 'Lax');
+            ->setCookie(SiteLocale::COOKIE, $lang, 365 * DAY, '', '/', '', $this->request->isSecure(), true, 'Lax');
     }
 
     /**
@@ -242,7 +291,7 @@ class Site extends BaseController
      */
     private function countView(array $news): void
     {
-        if (Downloads::isBot((string) $this->request->getUserAgent())) {
+        if (strtolower($this->request->getMethod()) !== 'get' || Downloads::isBot((string) $this->request->getUserAgent())) {
             return;
         }
 

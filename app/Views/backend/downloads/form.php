@@ -56,6 +56,6 @@ $scan  = Downloads::SCAN_LABELS[$d['scan_status'] ?? ''] ?? null;
             <?= section_close() ?>
         </div>
     </div>
-    <div style="margin-top:1.5rem"><?= partial('partials/form_buttons', ['isNew' => $isNew, 'cancel' => site_url($path)]) ?></div>
+    <?= partial('partials/form_buttons', ['isNew' => $isNew, 'cancel' => site_url($path)]) ?>
 </form>
 <?= $this->endSection() ?>

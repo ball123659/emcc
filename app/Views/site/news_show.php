@@ -9,6 +9,7 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
 <?= $this->extend('layouts/site') ?>
 
 <?= $this->section('content') ?>
+<div class="read-progress" aria-hidden="true"><span data-read-progress></span></div>
 <?php if ($preview): ?>
 <div class="preview-bar" role="status">
     <?= esc('ตัวอย่างสำหรับเจ้าหน้าที่ — ข่าวนี้ยังไม่แสดงต่อสาธารณะ (' . (\App\Models\NewsModel::DISPLAY_LABELS[\App\Models\NewsModel::displayStatus($news)] ?? $news['status']) . ')') ?>
@@ -28,13 +29,14 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
         <div class="meta">
             <span>📅 <?= esc(site_date($news['published_at'], true)) ?></span>
             <span>👁 <?= esc(t(number_format((int) $news['view_count']) . ' ครั้ง', number_format((int) $news['view_count']) . ' views')) ?></span>
+            <span>⏱ <?= esc(t('อ่าน ' . read_minutes(loc($news, 'content')) . ' นาที', read_minutes(loc($news, 'content')) . ' min read')) ?></span>
         </div>
     </div>
 </section>
 
 <div class="article-wrap">
     <div class="container article-layout">
-        <article class="article-body">
+        <article class="article-body" data-article>
             <?php if ($excerpt !== ''): ?><p class="lead"><?= esc($excerpt) ?></p><?php endif ?>
 
             <?php if ($cover): ?>
@@ -76,7 +78,7 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
                 <a class="attach-item" href="<?= site_url('news/attachments/' . $att['id']) ?>">
                     <span class="file-ico <?= esc($badge['class'], 'attr') ?>"><?= esc($badge['label']) ?></span>
                     <span class="file-name"><strong><?= esc(loc($att, 'title')) ?></strong><span><?= esc(human_size((int) $att['file_size'])) ?></span></span>
-                    <span class="dl-btn">⬇ <?= esc(t('ดาวน์โหลด', 'Download')) ?></span>
+                    <span class="dl-btn"><?= ui_icon('download') ?><span><?= esc(t('ดาวน์โหลด', 'Download')) ?></span></span>
                 </a>
                 <?php endforeach ?>
             </div>
@@ -91,7 +93,7 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
             </div>
         </article>
 
-        <aside>
+        <aside aria-label="<?= esc(t('ข่าวและเอกสารอื่น', 'More news and documents'), 'attr') ?>">
             <?php if ($latest !== []): ?>
             <div class="aside-card">
                 <h3><?= esc(t('ข่าวล่าสุด', 'Latest news')) ?></h3>
@@ -99,7 +101,7 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
                     <?php foreach ($latest as $i => $item): $thumb = media_url($item['cover_thumb'] ?: $item['cover_image']); ?>
                     <a class="mini-item" href="<?= esc(news_url($item), 'attr') ?>">
                         <span class="mini-thumb g<?= $i % 3 + 1 ?>"><?php if ($thumb): ?><img src="<?= esc($thumb, 'attr') ?>" alt="" loading="lazy"><?php endif ?></span>
-                        <span><h4><?= esc(loc($item, 'title')) ?></h4><span><?= esc(site_date($item['published_at'])) ?></span></span>
+                        <span><span class="mini-title"><?= esc(loc($item, 'title')) ?></span><span><?= esc(site_date($item['published_at'])) ?></span></span>
                     </a>
                     <?php endforeach ?>
                 </div>
@@ -112,7 +114,7 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
                     <?php foreach ($downloads as $item): $badge = file_badge($item['file_extension'], $item['type'] === 'link'); ?>
                     <a class="mini-item" href="<?= esc($item['url'], 'attr') ?>"<?= $item['type'] === 'link' ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
                         <span class="mini-thumb file-ico <?= esc($badge['class'], 'attr') ?>"><?= esc($badge['label']) ?></span>
-                        <span><h4><?= esc(loc($item, 'title')) ?></h4><span><?= esc($item['category_name']) ?></span></span>
+                        <span><span class="mini-title"><?= esc(loc($item, 'title')) ?></span><span><?= esc($item['category_name']) ?></span></span>
                     </a>
                     <?php endforeach ?>
                 </div>

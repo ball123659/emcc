@@ -16,8 +16,8 @@ class Users extends BackendController
     {
         $q       = $this->searchTerm();
         $trashed = $this->request->getGet('tab') === 'trashed';
-        $role    = (string) $this->request->getGet('role');
-        $active  = (string) $this->request->getGet('active');
+        $role    = $this->getStr('role');
+        $active  = $this->getStr('active');
         $model   = new UserModel();
 
         if ($trashed) {
@@ -117,7 +117,7 @@ class Users extends BackendController
             'last_name'  => $this->input('last_name'),
             'phone'      => $this->input('phone'),
             'position'   => $this->input('position'),
-            'role'       => (string) $this->request->getPost('role'),
+            'role'       => $this->postStr('role'),
             'is_active'  => $this->bool('is_active'),
         ];
 
@@ -133,7 +133,7 @@ class Users extends BackendController
         }
 
         if ($isSelf && $data['email'] !== $user['email']) {
-            $current = (string) $this->request->getPost('current_password');
+            $current = $this->postStr('current_password');
 
             if ($current === '') {
                 $errors['current_password'] = 'กรุณากรอกรหัสผ่านปัจจุบันเพื่อยืนยันการเปลี่ยนอีเมล';
@@ -231,7 +231,7 @@ class Users extends BackendController
             return $this->json(['message' => 'ปิดบัญชีของตัวเอง หรือบัญชีที่คุณไม่มีสิทธิ์จัดการไม่ได้'], 403);
         }
 
-        $value = (string) $this->request->getPost('value') === '1' ? 1 : 0;
+        $value = $this->postStr('value') === '1' ? 1 : 0;
         (new UserModel())->update($id, ['is_active' => $value]);
 
         return $this->json(['message' => $value ? 'เปิดใช้งานบัญชีแล้ว' : 'ปิดใช้งานบัญชีแล้ว']);

@@ -11,7 +11,7 @@ class ActivityLogs extends BackendController
     public function index()
     {
         $q      = $this->searchTerm();
-        $action = (string) $this->request->getGet('action');
+        $action = $this->getStr('action');
         $userId = (int) $this->request->getGet('user') ?: null;
         $from   = $this->getDate('from');
         $until  = $this->getDate('until');
@@ -74,7 +74,7 @@ class ActivityLogs extends BackendController
 
     private function getDate(string $key): ?string
     {
-        $value = (string) $this->request->getGet($key);
+        $value = $this->getStr($key);
 
         return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) && checkdate((int) substr($value, 5, 2), (int) substr($value, 8, 2), (int) substr($value, 0, 4)) ? $value : null;
     }

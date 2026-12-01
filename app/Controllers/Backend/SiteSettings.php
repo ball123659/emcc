@@ -32,7 +32,7 @@ class SiteSettings extends BackendController
             return ($ia === false ? 99 : $ia) <=> ($ib === false ? 99 : $ib);
         });
 
-        $tab = (string) $this->request->getGet('tab');
+        $tab = $this->getStr('tab');
 
         return view('backend/site_settings', [
             'title'  => 'ตั้งค่าเว็บไซต์',
@@ -52,8 +52,14 @@ class SiteSettings extends BackendController
 
         foreach ($settings as $setting) {
             $key  = $setting['key'];
-            $th   = trim((string) ($values[$key]['th'] ?? ''));
-            $en   = trim((string) ($values[$key]['en'] ?? ''));
+
+            // ช่องที่ไม่ได้ส่งมากับฟอร์ม (หรือส่งมาผิดรูปแบบ) ให้คงค่าเดิมไว้ ไม่ล้างทิ้ง
+            if ($setting['input_type'] !== 'image' && ! (isset($values[$key]) && is_array($values[$key]))) {
+                continue;
+            }
+
+            $th   = trim(as_string($values[$key]['th'] ?? ''));
+            $en   = trim(as_string($values[$key]['en'] ?? ''));
             $name = "settings.{$key}.th";
 
             switch ($setting['input_type']) {
@@ -130,6 +136,10 @@ class SiteSettings extends BackendController
         $db->transStart();
 
         foreach ($settings as $setting) {
+            if (! isset($changes[$setting['id']])) {
+                continue;
+            }
+
             $new = $changes[$setting['id']];
 
             if ($new['value_th'] !== $setting['value_th'] || $new['value_en'] !== $setting['value_en']) {
@@ -141,7 +151,7 @@ class SiteSettings extends BackendController
         Storage::delete(...array_filter($obsolete));
         $this->toast('บันทึกการตั้งค่าแล้ว');
 
-        $tab = (string) $this->request->getPost('_tab');
+        $tab = $this->postStr('_tab');
 
         return redirect()->to(site_url('backend/site-settings' . (isset(SiteSettingModel::GROUPS[$tab]) ? '?tab=' . $tab : '')));
     }
