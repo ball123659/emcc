@@ -298,7 +298,7 @@
 
   /* ===== ค่อย ๆ โผล่ขึ้นตอนเลื่อนถึง (เฉพาะเมื่อมี JS และไม่ได้ปิด animation) ===== */
   (function () {
-    var sel = '.section-title, .section-head, .quick-card, .news-lead, .news-card, .article-card, .featured, .list-item, .dl-row:not(.dl-head), .sys-card, .step, .stat, .about-grid > *, .contact-card, .aside-card, .gallery figure, .attach-item, .contact-block, .contact-map-wrap, .nf-latest';
+    var sel = '.section-title, .section-head, .quick-card, .news-lead, .news-card, .article-card, .featured, .list-item, .dl-row:not(.dl-head), .ab-point, .ab-orbit, .ab-sys, .stat, .contact-card, .aside-card, .gallery figure, .attach-item, .contact-block, .contact-map-wrap, .nf-latest';
     var items = $$(sel);
     if (!items.length) return;
     if (reduceMotion || !('IntersectionObserver' in window)) return;
@@ -480,5 +480,19 @@
     window.addEventListener('pageshow', function (e) {
       if (e.persisted) document.body.classList.remove('page-leaving');
     });
+  })();
+
+  /* ===== หน้าเกี่ยวกับ: เส้นการเดินทางของข้อมูลค่อย ๆ เติมเมื่อเลื่อนถึง ===== */
+  (function () {
+    var flow = $('[data-flow]');
+    if (!flow) return;
+    if (reduceMotion || !('IntersectionObserver' in window)) { flow.classList.add('in'); flow.style.setProperty('--p', 1); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      flow.classList.add('in');
+      requestAnimationFrame(function () { flow.style.setProperty('--p', 1); });
+    }, { threshold: 0.35 });
+    io.observe(flow);
   })();
 })();
