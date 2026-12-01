@@ -59,6 +59,7 @@ $socials = array_filter([
     <link rel="apple-touch-icon" href="<?= base_url('apple-touch-icon.png') ?>">
     <link rel="manifest" href="<?= base_url('site.webmanifest') ?>">
     <link rel="stylesheet" href="<?= $version('fonts/prompt/prompt.css') ?>">
+    <?= $this->renderSection('styles') ?>
     <link rel="stylesheet" href="<?= $version('assets/css/site.css') ?>">
 </head>
 <body<?= ! empty($hero) ? ' class="has-hero"' : '' ?>>
