@@ -109,12 +109,6 @@ $socials = array_filter([
             <a class="<?= $lang === 'en' ? 'active' : '' ?>" href="<?= site_url('lang/en') ?>" hreflang="en" lang="en"<?= $lang === 'en' ? ' aria-current="true"' : '' ?>>EN</a>
         </div>
 <?php endif ?>
-        <button class="theme-btn" type="button" data-theme-toggle aria-label="<?= esc(t('เปลี่ยนโหมดสี', 'Change color mode'), 'attr') ?>"
-            data-labels="<?= esc(json_encode(['light' => t('โหมดสว่าง', 'Light mode'), 'dark' => t('โหมดมืด', 'Dark mode'), 'system' => t('ตามการตั้งค่าเครื่อง', 'Follow device')], JSON_UNESCAPED_UNICODE), 'attr') ?>">
-            <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-            <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-            <svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
-        </button>
         <button class="search-btn" type="button" data-search-open aria-label="<?= esc(t('ค้นหา', 'Search'), 'attr') ?>" title="<?= esc(t('ค้นหา', 'Search'), 'attr') ?>">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </button>
@@ -175,7 +169,16 @@ $socials = array_filter([
                 <?php if ($address): ?><p><?= nl2br(esc($address)) ?></p><?php endif ?>
             </div>
         </div>
-        <div class="footer-bottom">© <?= date('Y') ?> EMCC · Environmental Monitoring &amp; Control Center</div>
+        <div class="footer-bottom">
+            <span>© <?= date('Y') ?> EMCC · Environmental Monitoring &amp; Control Center</span>
+            <button class="theme-btn footer-theme" type="button" data-theme-toggle aria-label="<?= esc(t('เปลี่ยนโหมดสี', 'Change color mode'), 'attr') ?>"
+                data-labels="<?= esc(json_encode(['light' => t('โหมดสว่าง', 'Light mode'), 'dark' => t('โหมดมืด', 'Dark mode'), 'system' => t('ตามการตั้งค่าเครื่อง', 'Follow device')], JSON_UNESCAPED_UNICODE), 'attr') ?>">
+                <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+                <svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+                <span data-theme-label><?= esc(t('โหมดสี', 'Color mode')) ?></span>
+            </button>
+        </div>
     </div>
 </footer>
 

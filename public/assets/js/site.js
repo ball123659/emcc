@@ -191,7 +191,8 @@
       });
     });
 
-    show(0);
+    // หน่วงให้ผู้เข้าชมเห็นสไลด์แรกก่อน แล้วจึงแสดง popup
+    setTimeout(function () { show(0); }, reduceMotion ? 0 : 2500);
   })();
 
   /* ===== ดาวน์โหลด: กรองตามหมวดและค้นหา ===== */
@@ -438,6 +439,8 @@
         var text = labels[p] || p;
         btn.setAttribute('title', text);
         btn.setAttribute('aria-label', text);
+        var label = btn.querySelector('[data-theme-label]');
+        if (label) label.textContent = text;
       }
     }
     apply(pref());
