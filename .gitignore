@@ -23,3 +23,6 @@ Thumbs.db
 /.idea
 /.vscode
 /node_modules
+
+# ภาพหน้าจอจากการทดสอบในเครื่อง
+/shots/
