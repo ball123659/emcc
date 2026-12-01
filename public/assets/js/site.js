@@ -298,7 +298,7 @@
 
   /* ===== ค่อย ๆ โผล่ขึ้นตอนเลื่อนถึง (เฉพาะเมื่อมี JS และไม่ได้ปิด animation) ===== */
   (function () {
-    var sel = '.section-title, .section-head, .quick-card, .news-lead, .news-card, .article-card, .featured, .list-item, .dl-row:not(.dl-head), .sys-card, .step, .stat, .about-grid > *, .contact-card, .aside-card, .gallery figure, .attach-item, .contact-block, .contact-map-wrap, .nf-latest';
+    var sel = '.section-title, .section-head, .quick-card, .news-lead, .news-card, .article-card, .featured, .list-item, .dl-row:not(.dl-head), .sys-card, .step, .stat, .about-grid > *, .contact-card, .aside-card, .gallery figure, .attach-item, .ct-card, .ct-map-layout, .ct-help-card, .nf-latest';
     var items = $$(sel);
     if (!items.length) return;
     if (reduceMotion || !('IntersectionObserver' in window)) return;
