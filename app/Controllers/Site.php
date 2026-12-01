@@ -25,6 +25,7 @@ class Site extends BaseController
     {
         return view('site/home', [
             'active'    => 'home',
+            'hero'      => true,
             'slides'    => $this->slides(),
             'popups'    => (new PopupModel())->visible()->findAll(20),
             'news'      => $this->withCategories((new NewsModel())->published()->findAll(8)),

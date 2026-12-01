@@ -46,9 +46,10 @@ $socials = array_filter([
     <link rel="stylesheet" href="<?= $version('fonts/prompt/prompt.css') ?>">
     <link rel="stylesheet" href="<?= $version('assets/css/site.css') ?>">
 </head>
-<body>
+<body<?= ! empty($hero) ? ' class="has-hero"' : '' ?>>
 <a class="skip-link" href="#main"><?= esc(t('ข้ามไปยังเนื้อหา', 'Skip to content')) ?></a>
 
+<?php if (empty($hero)): ?>
 <div class="topbar">
     <div class="container topbar-inner">
         <div class="top-left">
@@ -68,8 +69,9 @@ $socials = array_filter([
         </div>
     </div>
 </div>
+<?php endif ?>
 
-<header class="header">
+<header class="header" data-header>
     <div class="container header-inner">
         <a class="brand" href="<?= site_url('/') ?>">
             <div class="logo"><img src="<?= base_url('assets/img/ieat-logo.jpg') ?>" alt="<?= esc(t('ตราการนิคมอุตสาหกรรมแห่งประเทศไทย', 'Industrial Estate Authority of Thailand logo'), 'attr') ?>" width="62" height="62"></div>
@@ -84,6 +86,13 @@ $socials = array_filter([
             <?php endforeach ?>
             <a class="login-btn" href="<?= site_url('backend/login') ?>"><?= esc(t('เข้าสู่ระบบ', 'Login')) ?></a>
         </nav>
+<?php if (! empty($hero)): ?>
+        <div class="header-lang" role="group" aria-label="<?= esc(t('เลือกภาษา', 'Language'), 'attr') ?>">
+            <a class="<?= $lang === 'th' ? 'active' : '' ?>" href="<?= site_url('lang/th') ?>" hreflang="th" lang="th"<?= $lang === 'th' ? ' aria-current="true"' : '' ?>>TH</a>
+            <span aria-hidden="true">|</span>
+            <a class="<?= $lang === 'en' ? 'active' : '' ?>" href="<?= site_url('lang/en') ?>" hreflang="en" lang="en"<?= $lang === 'en' ? ' aria-current="true"' : '' ?>>EN</a>
+        </div>
+<?php endif ?>
         <button class="mobile-toggle" type="button" data-drawer-toggle aria-controls="drawer" aria-expanded="false" aria-label="<?= esc(t('เปิดเมนู', 'Open menu'), 'attr') ?>">
             <span></span><span></span><span></span>
         </button>

@@ -2,50 +2,64 @@
 
 <?= $this->section('content') ?>
 
-<?php if ($slides === []): ?>
-<section class="slideshow">
-    <div class="slide slide-fallback">
-        <div class="slide-caption">
-            <h1><?= esc(t('ศูนย์เฝ้าระวังและควบคุมคุณภาพสิ่งแวดล้อม', 'Environmental Monitoring & Control Center')) ?></h1>
-            <p class="cap-en">Environmental Monitoring &amp; Control Center (EMCC)</p>
-            <p><?= esc(t('นิคมอุตสาหกรรมในพื้นที่มาบตาพุดคอมเพล็กซ์', 'Industrial estates in the Map Ta Phut Complex')) ?><br><?= esc(t('การนิคมอุตสาหกรรมแห่งประเทศไทย', 'Industrial Estate Authority of Thailand')) ?></p>
-        </div>
-    </div>
-</section>
-<?php else: ?>
+<?php
+$total  = count($slides) + 1;
+$enLine = 'Environmental Monitoring & Control Center:';
+?>
 <section class="slideshow" data-slideshow aria-roledescription="carousel" aria-label="<?= esc(t('ภาพไฮไลต์', 'Highlights'), 'attr') ?>">
     <div class="slides" data-track>
+        <?php /* สไลด์แรก (บังคับแสดงก่อนเสมอ): ตัวอักษรเคลื่อนไหว — ไม่ได้มาจากหลังบ้าน */ ?>
+        <div class="slide slide-intro is-active" role="group" aria-roledescription="slide" aria-label="1 / <?= $total ?>" data-duration="8000">
+            <picture class="slide-photo">
+                <source media="(max-width: 720px)" srcset="<?= base_url('assets/img/hero-emcc-sm.webp') ?>">
+                <img src="<?= base_url('assets/img/hero-emcc.webp') ?>" alt="" fetchpriority="high">
+            </picture>
+            <div class="intro-shade" aria-hidden="true"></div>
+            <div class="intro-content">
+                <div class="intro-logo"><img src="<?= base_url('assets/img/ieat-logo.png') ?>" alt="I-EA-T"></div>
+                <span class="intro-divider" aria-hidden="true"></span>
+                <div class="intro-text">
+                    <h1 class="intro-title"><?= esc(t('ศูนย์เฝ้าระวังและควบคุมคุณภาพสิ่งแวดล้อม', 'Environmental Monitoring & Control Center')) ?></h1>
+                    <p class="intro-sub" aria-label="<?= esc($enLine . ' EMCC', 'attr') ?>"><?php
+                        foreach (preg_split('//u', $enLine, -1, PREG_SPLIT_NO_EMPTY) as $i => $ch) {
+                            echo '<span style="--i:' . $i . '" aria-hidden="true">' . ($ch === ' ' ? '&nbsp;' : esc($ch)) . '</span>';
+                        }
+                    ?> <b aria-hidden="true">EMCC</b></p>
+                    <p class="intro-note"><?= esc(t('นิคมอุตสาหกรรมในพื้นที่มาบตาพุดคอมเพล็กซ์ · การนิคมอุตสาหกรรมแห่งประเทศไทย', 'Map Ta Phut Complex industrial estates · Industrial Estate Authority of Thailand')) ?></p>
+                </div>
+                <svg class="intro-leaf" viewBox="0 0 120 90" aria-hidden="true"><path d="M8 82 C40 70 70 52 92 24" fill="none" stroke="#3cb44a" stroke-width="4" stroke-linecap="round"/><path d="M92 24 C96 8 108 4 116 2 C114 18 106 34 92 40 C84 44 78 40 80 34 C82 30 88 28 92 24Z" fill="#6cc04a"/></svg>
+            </div>
+        </div>
+
         <?php foreach ($slides as $i => $slide):
             $img    = media_url(site_locale() === 'en' && $slide['image_en'] ? $slide['image_en'] : $slide['image_th']) ?? media_url($slide['image_th']);
             $mobile = media_url($slide['image_mobile']);
-            $alt    = loc($slide, 'alt');
             $tag    = $slide['href'] ? 'a' : 'div';
             $attrs  = $slide['href'] ? ' href="' . esc($slide['href'], 'attr') . '"' . ($slide['link_type'] === 'url' && $slide['open_new_tab'] ? ' target="_blank" rel="noopener noreferrer"' : '') : '';
         ?>
-        <<?= $tag ?> class="slide photo" role="group" aria-roledescription="slide" aria-label="<?= $i + 1 ?> / <?= count($slides) ?>"<?= $attrs ?><?= $i > 0 ? ' aria-hidden="true" tabindex="-1"' : '' ?>>
+        <<?= $tag ?> class="slide photo" role="group" aria-roledescription="slide" aria-label="<?= $i + 2 ?> / <?= $total ?>"<?= $attrs ?> aria-hidden="true" tabindex="-1">
             <?php if ($img): ?>
             <picture class="slide-photo">
                 <?php if ($mobile): ?><source media="(max-width: 720px)" srcset="<?= esc($mobile, 'attr') ?>"><?php endif ?>
-                <img src="<?= esc($img, 'attr') ?>" alt="<?= esc($alt, 'attr') ?>"<?= $i > 0 ? ' loading="lazy"' : ' fetchpriority="high"' ?>>
+                <img src="<?= esc($img, 'attr') ?>" alt="<?= esc(loc($slide, 'alt'), 'attr') ?>" loading="lazy">
             </picture>
             <?php endif ?>
         </<?= $tag ?>>
         <?php endforeach ?>
     </div>
-    <?php if (count($slides) > 1): ?>
+    <?php if ($total > 1): ?>
     <div class="slide-arrows">
         <button class="slide-arrow" type="button" data-prev aria-label="<?= esc(t('ภาพก่อนหน้า', 'Previous slide'), 'attr') ?>">‹</button>
         <button class="slide-arrow" type="button" data-next aria-label="<?= esc(t('ภาพถัดไป', 'Next slide'), 'attr') ?>">›</button>
     </div>
     <div class="slide-dots" data-dots>
-        <?php foreach ($slides as $i => $slide): ?>
+        <?php for ($i = 0; $i < $total; $i++): ?>
         <button type="button" class="slide-dot<?= $i === 0 ? ' active' : '' ?>" aria-label="<?= esc(t('ภาพที่ ', 'Slide ') . ($i + 1), 'attr') ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>></button>
-        <?php endforeach ?>
+        <?php endfor ?>
     </div>
     <div class="slide-progress"><div class="slide-progress-bar" data-progress></div></div>
     <?php endif ?>
 </section>
-<?php endif ?>
 
 <!-- แผนที่จุดตรวจวัด: พื้นที่ของระบบแผนที่ (dev อีกคน) — อย่าแก้ส่วนนี้ -->
 <section class="map-section" id="map">

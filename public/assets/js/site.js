@@ -38,39 +38,62 @@
     window.addEventListener('resize', function () { if (window.innerWidth > 1060) close(); });
   })();
 
-  /* ===== สไลด์โชว์ ===== */
+  /* ===== เมนูลอยบนสไลด์ (หน้าแรก): เลื่อนลงแล้วเปลี่ยนเป็นพื้นขาว ===== */
+  (function () {
+    var header = $('[data-header]');
+    if (!header || !document.body.classList.contains('has-hero')) return;
+    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 40); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+
+  /* ===== สไลด์โชว์: crossfade + ซูมช้า, สไลด์แรกเป็นตัวอักษรเคลื่อนไหว ===== */
   (function () {
     var root = $('[data-slideshow]');
     if (!root) return;
-    var track = $('[data-track]', root);
-    var slides = $$('.slide', track);
+    var slides = $$('.slide', $('[data-track]', root));
     var dots = $$('.slide-dot', root);
     var bar = $('[data-progress]', root);
     if (slides.length < 2) return;
 
-    var DELAY = 6000;
+    var DEFAULT_DELAY = 6000;
     var current = 0;
     var timer = null;
     var started = 0;
     var raf = null;
+    var delay = DEFAULT_DELAY;
 
     function goTo(i) {
+      var prev = slides[current];
       current = (i + slides.length) % slides.length;
-      track.style.transform = 'translateX(-' + (current * 100) + '%)';
+      var next = slides[current];
+      if (prev !== next) {
+        slides.forEach(function (s) { s.classList.remove('is-leaving'); });
+        prev.classList.remove('is-active');
+        prev.classList.add('is-leaving');
+        setTimeout(function () { prev.classList.remove('is-leaving'); }, 1200);
+        // เริ่ม animation ใหม่ทุกครั้งที่กลับมาที่สไลด์นี้
+        next.classList.remove('is-active');
+        void next.offsetWidth;
+        next.classList.add('is-active');
+      }
       slides.forEach(function (s, idx) {
         var on = idx === current;
         s.setAttribute('aria-hidden', on ? 'false' : 'true');
         if (s.tagName === 'A') s.tabIndex = on ? 0 : -1;
+        var img = s.querySelector('img[loading="lazy"]');
+        if (img && Math.abs(idx - current) <= 1) img.loading = 'eager';
       });
       dots.forEach(function (d, idx) {
         d.classList.toggle('active', idx === current);
         if (idx === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
       });
+      delay = parseInt(next.getAttribute('data-duration'), 10) || DEFAULT_DELAY;
       restart();
     }
     function tick() {
       if (!bar) return;
-      bar.style.width = Math.min(100, (Date.now() - started) / DELAY * 100) + '%';
+      bar.style.width = Math.min(100, (Date.now() - started) / delay * 100) + '%';
       raf = window.requestAnimationFrame(tick);
     }
     function stop() {
@@ -82,7 +105,7 @@
       stop();
       if (reduceMotion || document.hidden) { if (bar) bar.style.width = '0%'; return; }
       started = Date.now();
-      timer = setTimeout(function () { goTo(current + 1); }, DELAY);
+      timer = setTimeout(function () { goTo(current + 1); }, delay);
       tick();
     }
 
@@ -107,7 +130,8 @@
       if (Math.abs(dx) > 50) goTo(dx < 0 ? current + 1 : current - 1); else restart();
     }, { passive: true });
 
-    goTo(0);
+    delay = parseInt(slides[0].getAttribute('data-duration'), 10) || DEFAULT_DELAY;
+    restart();
   })();
 
   /* ===== Popup: แสดงทีละอันตามลำดับ, "ไม่ต้องแสดงอีกวันนี้" เก็บใน localStorage ===== */
