@@ -25,7 +25,7 @@ class Downloads extends BackendController
         $q        = $this->searchTerm();
         $trashed  = $this->request->getGet('tab') === 'trashed';
         $category = (int) $this->request->getGet('category') ?: null;
-        $type     = (string) $this->request->getGet('type');
+        $type     = $this->getStr('type');
 
         $model = (new DownloadModel())->select('downloads.*, c.name_th AS category_name')->join('download_categories c', 'c.id = downloads.category_id', 'left');
 
@@ -115,7 +115,7 @@ class Downloads extends BackendController
 
     private function save(?array $download)
     {
-        $type = (string) $this->request->getPost('type');
+        $type = $this->postStr('type');
         $data = [
             'title_th'       => $this->input('title_th'),
             'title_en'       => $this->input('title_en'),
@@ -202,7 +202,7 @@ class Downloads extends BackendController
     public function toggle(int $id)
     {
         $this->findOr404(new DownloadModel(), $id);
-        $value = (string) $this->request->getPost('value') === '1' ? 1 : 0;
+        $value = $this->postStr('value') === '1' ? 1 : 0;
         (new DownloadModel())->update($id, ['is_active' => $value]);
 
         return $this->json(['message' => $value ? 'เปิดแสดงแล้ว' : 'ปิดแสดงแล้ว']);

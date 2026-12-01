@@ -32,7 +32,7 @@ class SiteSettings extends BackendController
             return ($ia === false ? 99 : $ia) <=> ($ib === false ? 99 : $ib);
         });
 
-        $tab = (string) $this->request->getGet('tab');
+        $tab = $this->getStr('tab');
 
         return view('backend/site_settings', [
             'title'  => 'ตั้งค่าเว็บไซต์',
@@ -141,7 +141,7 @@ class SiteSettings extends BackendController
         Storage::delete(...array_filter($obsolete));
         $this->toast('บันทึกการตั้งค่าแล้ว');
 
-        $tab = (string) $this->request->getPost('_tab');
+        $tab = $this->postStr('_tab');
 
         return redirect()->to(site_url('backend/site-settings' . (isset(SiteSettingModel::GROUPS[$tab]) ? '?tab=' . $tab : '')));
     }

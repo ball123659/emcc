@@ -93,7 +93,7 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
             </div>
         </article>
 
-        <aside>
+        <aside aria-label="<?= esc(t('ข่าวและเอกสารอื่น', 'More news and documents'), 'attr') ?>">
             <?php if ($latest !== []): ?>
             <div class="aside-card">
                 <h3><?= esc(t('ข่าวล่าสุด', 'Latest news')) ?></h3>
@@ -101,7 +101,7 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
                     <?php foreach ($latest as $i => $item): $thumb = media_url($item['cover_thumb'] ?: $item['cover_image']); ?>
                     <a class="mini-item" href="<?= esc(news_url($item), 'attr') ?>">
                         <span class="mini-thumb g<?= $i % 3 + 1 ?>"><?php if ($thumb): ?><img src="<?= esc($thumb, 'attr') ?>" alt="" loading="lazy"><?php endif ?></span>
-                        <span><h4><?= esc(loc($item, 'title')) ?></h4><span><?= esc(site_date($item['published_at'])) ?></span></span>
+                        <span><span class="mini-title"><?= esc(loc($item, 'title')) ?></span><span><?= esc(site_date($item['published_at'])) ?></span></span>
                     </a>
                     <?php endforeach ?>
                 </div>
@@ -114,7 +114,7 @@ $catUrl  = ! empty($news['category']['is_active']) ? site_url('news') . '?catego
                     <?php foreach ($downloads as $item): $badge = file_badge($item['file_extension'], $item['type'] === 'link'); ?>
                     <a class="mini-item" href="<?= esc($item['url'], 'attr') ?>"<?= $item['type'] === 'link' ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
                         <span class="mini-thumb file-ico <?= esc($badge['class'], 'attr') ?>"><?= esc($badge['label']) ?></span>
-                        <span><h4><?= esc(loc($item, 'title')) ?></h4><span><?= esc($item['category_name']) ?></span></span>
+                        <span><span class="mini-title"><?= esc(loc($item, 'title')) ?></span><span><?= esc($item['category_name']) ?></span></span>
                     </a>
                     <?php endforeach ?>
                 </div>

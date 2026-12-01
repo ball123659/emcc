@@ -20,7 +20,7 @@ $enLine = 'Environmental Monitoring & Control Center:';
                 <span class="intro-divider" aria-hidden="true"></span>
                 <div class="intro-text">
                     <h1 class="intro-title"><?= esc(t('ศูนย์เฝ้าระวังและควบคุมคุณภาพสิ่งแวดล้อม', 'Environmental Monitoring & Control Center')) ?></h1>
-                    <p class="intro-sub" aria-label="<?= esc($enLine . ' EMCC', 'attr') ?>"><?php
+                    <p class="intro-sub"><span class="sr-only"><?= esc($enLine) ?> EMCC</span><?php
                         foreach (preg_split('//u', $enLine, -1, PREG_SPLIT_NO_EMPTY) as $i => $ch) {
                             echo '<span style="--i:' . $i . '" aria-hidden="true">' . ($ch === ' ' ? '&nbsp;' : esc($ch)) . '</span>';
                         }

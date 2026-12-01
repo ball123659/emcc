@@ -457,10 +457,10 @@ img { max-width: 100%; display: block; }
 .aside-card .see-all { display: inline-block; margin-top: 14px; }
 .mini-list { display: grid; gap: 14px; }
 .mini-item { display: flex; gap: 12px; align-items: flex-start; }
-.mini-item:hover h4 { color: var(--purple); }
+.mini-item:hover .mini-title { color: var(--purple); }
 .mini-thumb { width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0; overflow: hidden; display: grid; place-items: center; }
 .mini-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.mini-item h4 { margin: 0 0 4px; font-size: 13.5px; line-height: 1.4; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mini-item .mini-title { margin: 0 0 4px; font-size: 13.5px; line-height: 1.4; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .mini-item span span { color: var(--muted); font-size: 12px; }
 .related { background: #fff; border-top: 1px solid var(--line); padding: 52px 0; margin-top: 30px; }
 

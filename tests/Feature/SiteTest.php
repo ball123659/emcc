@@ -91,4 +91,31 @@ final class SiteTest extends TestCase
         $response->assertSee('ประกาศค้นหาเจอ');
         $response->assertDontSee('ประกาศค้นหาร่าง');
     }
+
+    public function testArrayQueryParametersDoNotCrash(): void
+    {
+        $this->news();
+
+        foreach (['news?category[]=x', 'news?page[]=2', 'search?q[]=abc', 'downloads?x[]=1'] as $path) {
+            $response = $this->get($path);
+            $this->assertSame(200, self::code($response), $path);
+        }
+
+        $admin = $this->admin();
+
+        foreach (['backend/news?tab[]=x&q[]=y&sort[]=a', 'backend/users?role[]=1&active[]=1', 'backend/activity-logs?action[]=x&from[]=1'] as $path) {
+            $this->assertSame(200, self::code($this->actingAs($admin)->get($path)), $path);
+        }
+    }
+
+    public function testPublicPagesAnswerHeadRequests(): void
+    {
+        $news = $this->news();
+
+        foreach (['/', 'news', 'about', 'contact', 'downloads', 'news/' . $news['slug']] as $path) {
+            $this->assertSame(200, self::code($this->call('HEAD', $path)), $path);
+        }
+
+        $this->assertSame(0, (int) db_connect()->table('news')->where('id', $news['id'])->get()->getRow()->view_count, 'HEAD ไม่นับยอดเข้าชม');
+    }
 }

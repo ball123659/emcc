@@ -16,7 +16,7 @@
         </form>
 
         <?php if (mb_strlen($q) >= 2): ?>
-        <p class="dl-count"><?= esc(t('พบ ' . number_format(count($news) + count($downloads)) . ' รายการ สำหรับ "' . $q . '"', number_format(count($news) + count($downloads)) . ' results for "' . $q . '"')) ?></p>
+        <p class="dl-count"><?= esc(t('พบ ' . number_format(count($news) + count($downloads)) . ' รายการ สำหรับ "' . $q . '"', number_format(count($news) + count($downloads)) . ' results for "' . $q . '"')) ?><?php if ($more): ?> — <?= esc(t('แสดงเฉพาะ 30 รายการแรกของแต่ละหมวด ลองใช้คำที่เจาะจงขึ้น', 'showing the first 30 per section; try a more specific keyword')) ?><?php endif ?></p>
 
         <?php if ($news === [] && $downloads === []): ?>
         <div class="empty-state">

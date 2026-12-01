@@ -130,7 +130,7 @@ $socials = array_filter([
         <strong><?= esc(t('เมนู', 'Menu')) ?></strong>
         <button class="drawer-close" type="button" data-drawer-close aria-label="<?= esc(t('ปิดเมนู', 'Close menu'), 'attr') ?>">✕</button>
     </div>
-    <nav class="drawer-nav">
+    <nav class="drawer-nav" aria-label="<?= esc(t('เมนูหลัก (มือถือ)', 'Main menu (mobile)'), 'attr') ?>">
         <?php foreach ($menu as $key => [$href, $label]): ?>
         <a href="<?= esc($href, 'attr') ?>"<?= $active === $key ? ' class="active" aria-current="page"' : '' ?>><?= esc($label) ?></a>
         <?php endforeach ?>

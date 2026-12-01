@@ -2,12 +2,13 @@
 
 use CodeIgniter\Router\RouteCollection;
 
-$routes->get('/', 'Site::home');
-$routes->get('news', 'Site::news');
-$routes->get('about', 'Site::about');
-$routes->get('contact', 'Site::contact');
-$routes->get('downloads', 'Site::downloads');
-$routes->get('search', 'Site::search');
+// หน้าบ้าน: รับทั้ง GET และ HEAD (ระบบตรวจเว็บล่ม / ตัวตรวจลิงก์ใช้ HEAD)
+$routes->match(['GET', 'HEAD'], '/', 'Site::home');
+$routes->match(['GET', 'HEAD'], 'news', 'Site::news');
+$routes->match(['GET', 'HEAD'], 'about', 'Site::about');
+$routes->match(['GET', 'HEAD'], 'contact', 'Site::contact');
+$routes->match(['GET', 'HEAD'], 'downloads', 'Site::downloads');
+$routes->match(['GET', 'HEAD'], 'search', 'Site::search');
 $routes->get('lang/(th|en)', 'Site::lang/$1');
 
 $routes->get('media/(slides|popups|news|settings)/([0-9a-f\-]{36}(?:_thumb)?\.webp)', 'Media::show/$1/$2');
@@ -16,7 +17,7 @@ $routes->get('downloads/(:segment)', 'Downloads::show/$1');
 $routes->match(['HEAD'], 'downloads/(:segment)', 'Downloads::show/$1');
 
 $routes->get('news/attachments/(:segment)', 'NewsAttachments::show/$1');
-$routes->get('news/(:segment)', 'Site::newsShow/$1');
+$routes->match(['GET', 'HEAD'], 'news/(:segment)', 'Site::newsShow/$1');
 
 $routes->group('backend', ['namespace' => 'App\Controllers\Backend'], static function (RouteCollection $routes): void {
     $routes->get('login', 'Auth::login');

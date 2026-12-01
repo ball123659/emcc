@@ -29,7 +29,7 @@ class Profile extends BackendController
         $errors = Users::userErrors($data, $me, $canUsername);
 
         if ($data['email'] !== $me['email']) {
-            $current = (string) $this->request->getPost('current_password');
+            $current = $this->postStr('current_password');
 
             if ($current === '') {
                 $errors['current_password'] = 'กรุณากรอกรหัสผ่านปัจจุบันเพื่อยืนยันการเปลี่ยนอีเมล';
@@ -55,21 +55,21 @@ class Profile extends BackendController
     public function password()
     {
         $me      = $this->user();
-        $current = (string) $this->request->getPost('current_password_pw');
+        $current = $this->postStr('current_password_pw');
         $errors  = [];
 
         if (($error = $this->auth->verifyCurrentPassword($me, $current)) !== null) {
             $errors['current_password_pw'] = $error;
         }
 
-        $errors += Auth::passwordErrors((string) $this->request->getPost('password'), (string) $this->request->getPost('password_confirmation'), $me);
+        $errors += Auth::passwordErrors($this->postStr('password'), $this->postStr('password_confirmation'), $me);
 
         if ($errors !== []) {
             return $this->backWithErrors($errors);
         }
 
         (new UserModel())->quietly(fn (UserModel $m) => $m->update($me['id'], [
-            'password'             => (string) $this->request->getPost('password'),
+            'password'             => $this->postStr('password'),
             'must_change_password' => 0,
             'password_changed_at'  => date('Y-m-d H:i:s'),
             'remember_token'       => null,

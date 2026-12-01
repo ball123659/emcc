@@ -43,7 +43,7 @@ abstract class BackendController extends BaseController
 
     protected function bool(string $key): int
     {
-        return (string) $this->request->getPost($key) === '1' ? 1 : 0;
+        return $this->postStr($key) === '1' ? 1 : 0;
     }
 
     protected function date(string $key): ?string
@@ -126,7 +126,7 @@ abstract class BackendController extends BaseController
 
     protected function searchTerm(): string
     {
-        return mb_substr(trim((string) $this->request->getGet('q')), 0, 100);
+        return mb_substr(trim($this->getStr('q')), 0, 100);
     }
 
     protected function query(array $allowed): array

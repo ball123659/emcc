@@ -38,31 +38,37 @@ class Site extends BaseController
      */
     public function search(): string
     {
-        $q    = trim(mb_substr((string) $this->request->getGet('q'), 0, 100));
+        $q    = trim(mb_substr($this->getStr('q'), 0, 100));
         $news = $downloads = [];
 
         if (mb_strlen($q) >= 2) {
             $news = $this->withCategories((new NewsModel())->published()
                 ->groupStart()->like('title_th', $q)->orLike('title_en', $q)->orLike('excerpt_th', $q)->orLike('excerpt_en', $q)->groupEnd()
-                ->findAll(30));
+                ->findAll(31));
 
             $downloads = $this->downloadsWithCategories((new DownloadModel())->visible()
                 ->groupStart()->like('title_th', $q)->orLike('title_en', $q)->orLike('description_th', $q)->orLike('description_en', $q)->groupEnd()
-                ->findAll(30));
+                ->findAll(31));
         }
+
+        // แสดงสูงสุดหมวดละ 30 รายการ — ถ้าเกินบอกผู้ใช้ให้ค้นให้แคบลง
+        $more      = count($news) > 30 || count($downloads) > 30;
+        $news      = array_slice($news, 0, 30);
+        $downloads = array_slice($downloads, 0, 30);
 
         return view('site/search', [
             'title'     => t('ค้นหา', 'Search'),
             'q'         => $q,
             'news'      => $news,
             'downloads' => $downloads,
+            'more'      => $more,
         ]);
     }
 
     public function news(): string
     {
         $categories = (new NewsCategoryModel())->where('is_active', 1)->orderBy('sort_order')->orderBy('id')->findAll();
-        $slug       = trim((string) $this->request->getGet('category'));
+        $slug       = trim($this->getStr('category'));
         $category   = null;
 
         if ($slug !== '') {
@@ -180,8 +186,9 @@ class Site extends BaseController
     {
         $lang = $lang === 'en' ? 'en' : 'th';
 
+        // cookie ภาษาไม่ใช่ข้อมูลลับ: ตั้ง Secure ตามการเชื่อมต่อจริง (ถ้าบังคับ Secure บน http ระบบจะ error)
         return redirect()->to($this->backTo())
-            ->setCookie(SiteLocale::COOKIE, $lang, 365 * DAY, '', '/', '', null, true, 'Lax');
+            ->setCookie(SiteLocale::COOKIE, $lang, 365 * DAY, '', '/', '', $this->request->isSecure(), true, 'Lax');
     }
 
     /**
@@ -268,7 +275,7 @@ class Site extends BaseController
      */
     private function countView(array $news): void
     {
-        if (Downloads::isBot((string) $this->request->getUserAgent())) {
+        if (strtolower($this->request->getMethod()) !== 'get' || Downloads::isBot((string) $this->request->getUserAgent())) {
             return;
         }
 
