@@ -188,6 +188,16 @@ class Site extends BaseController
         return view('site/contact', ['title' => t('ติดต่อเรา', 'Contact'), 'active' => 'contact']);
     }
 
+    public function privacy(): string
+    {
+        return view('site/privacy', ['title' => t('นโยบายความเป็นส่วนตัว', 'Privacy Policy'), 'active' => '']);
+    }
+
+    public function cookies(): string
+    {
+        return view('site/cookies', ['title' => t('นโยบายคุกกี้', 'Cookie Policy'), 'active' => '']);
+    }
+
     public function lang(string $lang): RedirectResponse
     {
         $lang = $lang === 'en' ? 'en' : 'th';

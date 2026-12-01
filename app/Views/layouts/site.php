@@ -171,6 +171,11 @@ $socials = array_filter([
         </div>
         <div class="footer-bottom">
             <span>© <?= date('Y') ?> EMCC · Environmental Monitoring &amp; Control Center</span>
+            <span class="footer-legal">
+                <a href="<?= site_url('privacy-policy') ?>"><?= esc(t('นโยบายความเป็นส่วนตัว', 'Privacy Policy')) ?></a>
+                <a href="<?= site_url('cookie-policy') ?>"><?= esc(t('นโยบายคุกกี้', 'Cookie Policy')) ?></a>
+                <button type="button" class="link-like" data-cookie-settings><?= esc(t('ตั้งค่าคุกกี้', 'Cookie settings')) ?></button>
+            </span>
             <button class="theme-btn footer-theme" type="button" data-theme-toggle aria-label="<?= esc(t('เปลี่ยนโหมดสี', 'Change color mode'), 'attr') ?>"
                 data-labels="<?= esc(json_encode(['light' => t('โหมดสว่าง', 'Light mode'), 'dark' => t('โหมดมืด', 'Dark mode'), 'system' => t('ตามการตั้งค่าเครื่อง', 'Follow device')], JSON_UNESCAPED_UNICODE), 'attr') ?>">
                 <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -195,6 +200,42 @@ $socials = array_filter([
 <button type="button" class="to-top" data-to-top aria-label="<?= esc(t('กลับขึ้นด้านบน', 'Back to top'), 'attr') ?>" title="<?= esc(t('กลับขึ้นด้านบน', 'Back to top'), 'attr') ?>">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ring-bg" cx="24" cy="24" r="21"/><circle class="ring" cx="24" cy="24" r="21" data-to-top-ring/><path class="arrow" d="M24 31V17m-6 6 6-6 6 6"/></svg>
 </button>
+
+<div class="cookie-banner" data-cookie-banner hidden role="region" aria-label="<?= esc(t('การใช้คุกกี้', 'Cookie notice'), 'attr') ?>">
+    <div class="cookie-banner-inner">
+        <span class="cookie-ico" aria-hidden="true">🍪</span>
+        <p><?= esc(t('เว็บไซต์นี้ใช้คุกกี้ที่จำเป็นต่อการทำงาน และคุกกี้การตั้งค่าเพื่อจำโหมดสีและการปิดป๊อปอัปของคุณ ไม่มีคุกกี้โฆษณาหรือติดตามพฤติกรรม', 'We use cookies that are needed for the site to work, plus preference cookies to remember your color mode and pop-up choices. No advertising or tracking cookies.')) ?>
+            <a href="<?= site_url('cookie-policy') ?>"><?= esc(t('อ่านนโยบายคุกกี้', 'Read our cookie policy')) ?></a></p>
+        <div class="cookie-actions">
+            <button type="button" class="btn btn-outline" data-cookie-open><?= esc(t('ตั้งค่า', 'Settings')) ?></button>
+            <button type="button" class="btn btn-outline" data-cookie-necessary><?= esc(t('เฉพาะที่จำเป็น', 'Necessary only')) ?></button>
+            <button type="button" class="btn btn-primary" data-cookie-accept><?= esc(t('ยอมรับทั้งหมด', 'Accept all')) ?></button>
+        </div>
+    </div>
+</div>
+
+<div class="cookie-modal" data-cookie-modal hidden>
+    <div class="cookie-modal-backdrop" data-cookie-close></div>
+    <div class="cookie-modal-box" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle">
+        <h2 id="cookieModalTitle"><?= esc(t('ตั้งค่าคุกกี้', 'Cookie settings')) ?></h2>
+        <div class="cookie-opt">
+            <div><strong><?= esc(t('คุกกี้ที่จำเป็น', 'Strictly necessary')) ?></strong><small><?= esc(t('จำภาษาที่เลือกและการตั้งค่าคุกกี้นี้ ปิดไม่ได้', 'Remembers your language and this choice. Always on.')) ?></small></div>
+            <span class="cookie-always"><?= esc(t('เปิดตลอด', 'Always on')) ?></span>
+        </div>
+        <label class="cookie-opt">
+            <span><strong><?= esc(t('คุกกี้การตั้งค่า', 'Preferences')) ?></strong><small><?= esc(t('จำโหมดสี และ "ไม่ต้องแสดงอีกวันนี้" ของป๊อปอัป', 'Remembers your color mode and "don\'t show again today" for pop-ups.')) ?></small></span>
+            <input type="checkbox" class="switch" data-cookie-pref>
+        </label>
+        <div class="cookie-opt cookie-opt-off">
+            <div><strong><?= esc(t('คุกกี้วิเคราะห์ / โฆษณา', 'Analytics / advertising')) ?></strong><small><?= esc(t('เว็บไซต์นี้ไม่ใช้', 'Not used on this website')) ?></small></div>
+            <span class="cookie-always off"><?= esc(t('ไม่ใช้', 'None')) ?></span>
+        </div>
+        <div class="cookie-modal-actions">
+            <button type="button" class="btn btn-outline" data-cookie-close><?= esc(t('ยกเลิก', 'Cancel')) ?></button>
+            <button type="button" class="btn btn-primary" data-cookie-save><?= esc(t('บันทึกการตั้งค่า', 'Save settings')) ?></button>
+        </div>
+    </div>
+</div>
 
 <?= $this->renderSection('after') ?>
 <script src="<?= $version('assets/js/site.js') ?>" defer></script>

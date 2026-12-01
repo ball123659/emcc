@@ -146,7 +146,7 @@ final class AuditFixesTest extends TestCase
     public function testPublicPagesDoNotStartSessions(): void
     {
         $filters = config('Filters')->globals['before'];
-        $this->assertSame(['/', 'news', 'news/*', 'about', 'contact', 'downloads', 'downloads/*', 'search', 'lang/*', 'media/*'], $filters['csrf']['except']);
+        $this->assertSame(['/', 'news', 'news/*', 'about', 'contact', 'downloads', 'downloads/*', 'search', 'privacy-policy', 'cookie-policy', 'lang/*', 'media/*'], $filters['csrf']['except']);
     }
 
     public function testUserRowLinksToActivityLogAndFileReselectNotice(): void

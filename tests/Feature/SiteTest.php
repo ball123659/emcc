@@ -131,4 +131,21 @@ final class SiteTest extends TestCase
         $this->assertSame('02-111-2222', $rows['phone']);
         $this->assertSame('keep@example.com', $rows['email']);
     }
+
+    public function testPolicyPagesAndCookieBannerRender(): void
+    {
+        $privacy = $this->get('privacy-policy');
+        $this->assertSame(200, self::code($privacy));
+        $privacy->assertSee('นโยบายความเป็นส่วนตัว');
+
+        $cookies = $this->get('cookie-policy');
+        $this->assertSame(200, self::code($cookies));
+        $cookies->assertSee('emcc_lang');
+        $this->assertStringNotContainsString('ci_session', $cookies->response()->getHeaderLine('Set-Cookie'));
+
+        // แถบแจ้งคุกกี้ + ลิงก์นโยบายอยู่ทุกหน้า
+        $home = $this->get('/');
+        $home->assertSee('data-cookie-banner', null);
+        $home->assertSee(site_url('privacy-policy'), null);
+    }
 }

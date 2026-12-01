@@ -6,6 +6,58 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ===== ความยินยอมคุกกี้ =====
+     emcc.consent = { v: 1, prefs: true|false, at: 'YYYY-MM-DD' }
+     prefs = อนุญาตให้จำโหมดสี / การปิดป๊อปอัป (คุกกี้การตั้งค่า) */
+  var CONSENT_KEY = 'emcc.consent';
+  var PREF_KEYS = ['emcc.site.theme', 'emcc.popup.skip'];
+  function readConsent() {
+    try { var c = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null'); return c && c.v === 1 ? c : null; } catch (e) { return null; }
+  }
+  function prefsAllowed() { var c = readConsent(); return !!(c && c.prefs); }
+  function saveConsent(prefs) {
+    try {
+      localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: 1, prefs: !!prefs, at: new Date().toISOString().slice(0, 10) }));
+      if (!prefs) PREF_KEYS.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) { /* เบราว์เซอร์ปิด storage */ }
+  }
+
+  (function () {
+    var banner = $('[data-cookie-banner]');
+    var modal = $('[data-cookie-modal]');
+    if (!banner || !modal) return;
+    var pref = $('[data-cookie-pref]', modal);
+    var opener = null;
+
+    function hideBanner() { banner.classList.remove('show'); setTimeout(function () { banner.hidden = true; }, 300); }
+    function openModal() {
+      opener = document.activeElement;
+      pref.checked = readConsent() ? prefsAllowed() : true;
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      pref.focus();
+    }
+    function closeModal() {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.style.overflow = '';
+      if (opener && opener.focus) opener.focus();
+    }
+    function decide(prefs) { saveConsent(prefs); hideBanner(); closeModal(); }
+
+    if (!readConsent()) {
+      banner.hidden = false;
+      requestAnimationFrame(function () { banner.classList.add('show'); });
+    }
+    $('[data-cookie-accept]', banner).addEventListener('click', function () { decide(true); });
+    $('[data-cookie-necessary]', banner).addEventListener('click', function () { decide(false); });
+    $('[data-cookie-open]', banner).addEventListener('click', openModal);
+    $$('[data-cookie-settings]').forEach(function (b) { b.addEventListener('click', openModal); });
+    $$('[data-cookie-close]', modal).forEach(function (b) { b.addEventListener('click', closeModal); });
+    $('[data-cookie-save]', modal).addEventListener('click', function () { decide(pref.checked); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+  })();
+
   /* ===== เมนูมือถือ ===== */
   (function () {
     var drawer = $('#drawer');
@@ -158,6 +210,7 @@
     function remember() {
       try {
         var ids = skipped.concat(popups.map(function (p) { return p.getAttribute('data-popup'); }));
+        if (!prefsAllowed()) return; // ไม่ได้อนุญาตคุกกี้การตั้งค่า: ไม่จำ (ปิดได้เฉพาะครั้งนี้)
         localStorage.setItem(KEY, JSON.stringify({ date: today, ids: ids.filter(function (v, i) { return ids.indexOf(v) === i; }) }));
       } catch (e) { /* ignore */ }
     }
@@ -449,7 +502,8 @@
         // จาก "ตามเครื่อง" → สลับไปโหมดตรงข้ามกับที่เห็นอยู่ จะได้เห็นผลทันที
         var cur = pref();
         var next = cur === 'system' ? (root.classList.contains('dark') ? 'light' : 'dark') : (cur === 'light' ? 'dark' : 'system');
-        try { localStorage.setItem('emcc.site.theme', next); } catch (e) { /* ใช้ได้เฉพาะหน้านี้ */ }
+        // จำโหมดสีเฉพาะเมื่ออนุญาตคุกกี้การตั้งค่า (ไม่อนุญาต = ใช้ได้เฉพาะหน้านี้)
+        try { if (prefsAllowed()) localStorage.setItem('emcc.site.theme', next); } catch (e) { /* ใช้ได้เฉพาะหน้านี้ */ }
         apply(next);
       });
     }

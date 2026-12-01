@@ -9,6 +9,8 @@ $routes->match(['GET', 'HEAD'], 'about', 'Site::about');
 $routes->match(['GET', 'HEAD'], 'contact', 'Site::contact');
 $routes->match(['GET', 'HEAD'], 'downloads', 'Site::downloads');
 $routes->match(['GET', 'HEAD'], 'search', 'Site::search');
+$routes->match(['GET', 'HEAD'], 'privacy-policy', 'Site::privacy');
+$routes->match(['GET', 'HEAD'], 'cookie-policy', 'Site::cookies');
 $routes->get('lang/(th|en)', 'Site::lang/$1');
 
 $routes->get('media/(slides|popups|news|settings)/([0-9a-f\-]{36}(?:_thumb)?\.webp)', 'Media::show/$1/$2');

@@ -61,7 +61,7 @@ class Filters extends BaseFilters
             'posttoolarge',
 
             // หน้าบ้านเป็น GET ล้วน ไม่ต้องเปิด session (ไม่สร้าง session cookie ให้ผู้เข้าชม)
-            'csrf' => ['except' => ['/', 'news', 'news/*', 'about', 'contact', 'downloads', 'downloads/*', 'search', 'lang/*', 'media/*']],
+            'csrf' => ['except' => ['/', 'news', 'news/*', 'about', 'contact', 'downloads', 'downloads/*', 'search', 'privacy-policy', 'cookie-policy', 'lang/*', 'media/*']],
             'cleaninput',
         ],
         'after' => [
