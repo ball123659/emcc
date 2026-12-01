@@ -642,28 +642,34 @@ img { max-width: 100%; display: block; }
 .contact-social a { padding: 6px 15px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .2); color: #fff; font-weight: 500; transition: all .2s; }
 .contact-social a:hover { background: #fff; color: #0b1530; }
 .contact-map-wrap { position: relative; min-height: 420px; border-radius: 22px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 24px 50px rgba(0, 0, 0, .4); }
-.contact-map { position: absolute; inset: 0; background: #dfe6ee; z-index: 1; }
-.contact-map-card { position: absolute; left: 14px; top: 14px; z-index: 500; display: flex; gap: 12px; align-items: flex-start; background: rgba(255, 255, 255, .96); color: #1b2533; border-radius: 16px; padding: 14px 16px; max-width: 300px; box-shadow: 0 10px 28px rgba(0, 0, 0, .25); backdrop-filter: blur(8px); }
+.contact-map { position: absolute; inset: 0; z-index: 1; display: block; overflow: hidden; background: #f4f1e8; }
+.map-art { width: 100%; height: 100%; display: block; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.contact-map:hover .map-art { transform: scale(1.04); }
+.map-wave { stroke-dasharray: 18 14; animation: wave 6s linear infinite; }
+.map-wave.w2 { animation-duration: 9s; animation-direction: reverse; }
+@keyframes wave { to { stroke-dashoffset: -320; } }
+.map-pin-body { animation: mapPinDrop .9s cubic-bezier(.3, 1.5, .5, 1) both, mapPinFloat 3s ease-in-out 1s infinite; }
+.map-pin-pulse { opacity: .35; transform-box: fill-box; transform-origin: center; animation: mapPulse 2.2s ease-out infinite; }
+@keyframes mapPinDrop { from { transform: translateY(-80px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mapPinFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes mapPulse { 0% { transform: scale(.4); opacity: .5; } 100% { transform: scale(2.2); opacity: 0; } }
+.map-open { position: absolute; right: 14px; top: 14px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; background: rgba(11, 21, 48, .78); color: #fff; font-size: 12.5px; font-weight: 500; white-space: nowrap; backdrop-filter: blur(6px); transition: background .2s, transform .2s; }
+.map-open svg { width: 14px; height: 14px; fill: currentColor; }
+.contact-map:hover .map-open { background: #1a73e8; transform: translateY(-2px); }
+html.dark .contact-map { filter: brightness(.88) saturate(.9); }
+.contact-map-card { position: absolute; left: 14px; bottom: 14px; z-index: 500; display: flex; gap: 12px; align-items: flex-start; background: rgba(255, 255, 255, .96); color: #1b2533; border-radius: 16px; padding: 14px 16px; max-width: 300px; box-shadow: 0 10px 28px rgba(0, 0, 0, .25); backdrop-filter: blur(8px); }
 .contact-map-card img { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
 .contact-map-card strong { display: block; font-size: 13.5px; line-height: 1.45; color: #4e3272; }
 .contact-map-card small { display: block; color: #5d6b7e; font-size: 12px; margin: 3px 0 10px; }
 .contact-map-card a { display: inline-flex; align-items: center; gap: 6px; background: #1a73e8; color: #fff; font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: 999px; transition: background .2s, transform .2s; }
 .contact-map-card a svg { width: 14px; height: 14px; fill: currentColor; }
 .contact-map-card a:hover { background: #1558b0; transform: translateY(-1px); }
-.contact-map-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 500; padding: 6px 14px; border-radius: 999px; background: rgba(11, 21, 48, .75); color: #fff; font-size: 12px; pointer-events: none; transition: opacity .4s; }
-.contact-map-hint.hide { opacity: 0; }
-.emcc-marker { position: relative; }
-.emcc-marker-pin { position: absolute; left: 50%; top: 0; width: 34px; height: 34px; margin-left: -17px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: linear-gradient(135deg, #704a9f, #0e975f); border: 3px solid #fff; box-shadow: 0 8px 16px rgba(0, 0, 0, .3); animation: pinDrop .7s cubic-bezier(.3, 1.5, .5, 1) both; }
-.emcc-marker-pin::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; }
-.emcc-marker-pulse { position: absolute; left: 50%; bottom: 2px; width: 40px; height: 14px; margin-left: -20px; border-radius: 50%; background: rgba(112, 74, 159, .35); animation: pinPulse 2s ease-out infinite; }
-@keyframes pinDrop { from { transform: translateY(-40px) rotate(-45deg); opacity: 0; } to { transform: rotate(-45deg); opacity: 1; } }
-@keyframes pinPulse { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
-.leaflet-container { font-family: inherit; }
 @media (max-width: 1060px) { .contact-layout { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
   .contact-section { padding: 48px 0 64px; }
   .contact-map-wrap { min-height: 360px; }
-  .contact-map-card { left: 10px; right: 10px; top: 10px; max-width: none; }
+  .contact-map-card { left: 10px; right: 10px; bottom: 10px; max-width: none; }
+  .map-open { right: 10px; top: 10px; }
   .contact-copy { opacity: 1; }
 }
 

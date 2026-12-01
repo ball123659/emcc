@@ -118,4 +118,17 @@ final class SiteTest extends TestCase
 
         $this->assertSame(0, (int) db_connect()->table('news')->where('id', $news['id'])->get()->getRow()->view_count, 'HEAD ไม่นับยอดเข้าชม');
     }
+
+    public function testPartialSettingsPostDoesNotWipeOtherSettings(): void
+    {
+        $admin = $this->admin();
+        db_connect()->table('site_settings')->where('key', 'email')->update(['value_th' => 'keep@example.com']);
+
+        $this->actingAs($admin)->post('backend/site-settings', ['settings' => ['phone' => ['th' => '02-111-2222']]]);
+        $this->actingAs($admin)->post('backend/site-settings', ['settings' => ['x', ['a' => 'b']]]);
+
+        $rows = array_column(db_connect()->table('site_settings')->get()->getResultArray(), 'value_th', 'key');
+        $this->assertSame('02-111-2222', $rows['phone']);
+        $this->assertSame('keep@example.com', $rows['email']);
+    }
 }

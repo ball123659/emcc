@@ -100,10 +100,16 @@ class Site extends BaseController
         $rows     = $this->withCategories($model->findAll(self::NEWS_PER_PAGE, ($page - 1) * self::NEWS_PER_PAGE));
         $featured = $page === 1 && $category === null && $rows !== [] ? array_shift($rows) : null;
 
+        // แท็บหมวด: แสดงเฉพาะหมวดที่มีข่าวเผยแพร่อยู่
+        $used = array_flip(array_column(db_connect()->table('news')->select('category_id')->distinct()
+            ->where('status', NewsModel::STATUS_PUBLISHED)->where('published_at <=', date('Y-m-d H:i:s'))->where('deleted_at', null)
+            ->get()->getResultArray(), 'category_id'));
+        $tabs = array_values(array_filter($categories, static fn (array $c): bool => isset($used[$c['id']])));
+
         return view('site/news', [
             'title'      => $category !== null ? loc($category, 'name') : t('ข่าวสารและกิจกรรม', 'News & Activities'),
             'active'     => 'news',
-            'categories' => $categories,
+            'categories' => $tabs,
             'category'   => $category,
             'featured'   => $featured,
             'rows'       => $rows,
@@ -160,7 +166,7 @@ class Site extends BaseController
         $items      = $this->downloadsWithCategories((new DownloadModel())->visible()->findAll());
         $used       = array_flip(array_column($items, 'category_id'));
         $categories = array_values(array_filter(
-            (new DownloadCategoryModel())->orderBy('sort_order')->orderBy('id')->findAll(),
+            (new DownloadCategoryModel())->where('is_active', 1)->orderBy('sort_order')->orderBy('id')->findAll(),
             static fn (array $c): bool => isset($used[$c['id']]),
         ));
 
