@@ -73,24 +73,13 @@ abstract class CategoryController extends BackendController
         $data = [
             'name_th'   => $this->input('name_th'),
             'name_en'   => $this->input('name_en'),
-            'slug'      => $this->input('slug'),
             'is_active' => $this->bool('is_active'),
         ];
 
         $errors = $this->check($data, [
             'name_th' => ['label' => 'ชื่อหมวด (ภาษาไทย)', 'rules' => 'required|max_length[100]'],
             'name_en' => ['label' => 'ชื่อหมวด (ภาษาอังกฤษ)', 'rules' => 'permit_empty|max_length[100]'],
-            'slug'    => ['label' => 'ชื่อใน URL', 'rules' => 'permit_empty|max_length[100]|regex_match[/^[a-zA-Z0-9\-\s]*$/]'],
-        ], ['slug' => ['regex_match' => 'ใช้ได้เฉพาะ a-z, 0-9 และขีด (-)']]);
-
-        if ($data['slug'] !== null && ! isset($errors['slug'])) {
-            $exists = $this->model()->where('slug', strtolower(str_replace(' ', '-', $data['slug'])))
-                ->when($category !== null, static fn ($q) => $q->where('id !=', $category['id']))->countAllResults();
-
-            if ($exists > 0) {
-                $errors['slug'] = 'ชื่อใน URL นี้ถูกใช้แล้ว กรุณาใช้ชื่ออื่น';
-            }
-        }
+        ]);
 
         if ($errors !== []) {
             return redirect()->to(site_url($this->path . ($category ? '?edit=' . $category['id'] : '?create=1')))->withInput()->with('errors', $errors);
