@@ -274,7 +274,7 @@ img { max-width: 100%; display: block; }
 .section-title h2 { margin: 0; color: var(--purple-dark); font-size: clamp(22px, 2.5vw, 28px); letter-spacing: -.02em; font-weight: 600; }
 .section-title p { margin: 8px 0 0; color: var(--muted); line-height: 1.65; font-size: 14px; max-width: 680px; }
 
-/* แผนที่ — พื้นที่ของระบบแผนที่ (dev อีกคน) */
+/* แผนที่ — พื้นที่ของระบบแผนที่ (ของพี่ฟู่) */
 .map-section { padding: 40px 0 60px; }
 .map-fullbleed { width: min(1600px, calc(100% - 40px)); margin: 0 auto; }
 .map-box { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow-lg); overflow: hidden; min-height: clamp(300px, 40vh, 480px); }
