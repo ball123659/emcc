@@ -148,4 +148,16 @@ final class SiteTest extends TestCase
         $home->assertSee('data-cookie-banner', null);
         $home->assertSee(site_url('privacy-policy'), null);
     }
+
+    public function testSitemapListsPublishedNewsOnly(): void
+    {
+        $news  = $this->news();
+        $draft = $this->news(['title_th' => 'ข่าวร่างไม่อยู่ใน sitemap', 'status' => NewsModel::STATUS_DRAFT]);
+
+        $response = $this->get('sitemap.xml');
+        $this->assertSame(200, self::code($response));
+        $this->assertStringContainsString('application/xml', $response->response()->getHeaderLine('Content-Type'));
+        $response->assertSee('news/' . $news['slug'], null);
+        $response->assertDontSee('news/' . $draft['slug'], null);
+    }
 }
