@@ -721,3 +721,41 @@ html.dark .stat.c-amber  { --c: #f2b84b; --c-bg: rgba(242, 184, 75, .14); }
 html.dark .stat.c-green  { --c: #4fd39b; --c-bg: rgba(79, 211, 155, .14); }
 html.dark .stat.c-pink   { --c: #f08abd; --c-bg: rgba(240, 138, 189, .14); }
 html.dark .bar-row .bar-cell::before { background: linear-gradient(90deg, rgba(185, 151, 232, .16), rgba(79, 211, 155, .12)); }
+
+/* ===== รายการ (ตาราง) ===== */
+.table tbody tr.is-clickable { cursor: pointer; }
+.table tbody tr.is-clickable:hover td:first-child { box-shadow: inset 3px 0 0 var(--purple); }
+.table-search .icon { transition: color .15s ease; }
+.table-search:focus-within .icon { color: var(--purple); }
+.table .cell-actions .link-btn .icon { transition: transform .2s var(--ease-spring); }
+.table tbody tr:hover .cell-actions .link-btn .icon { transform: rotate(-10deg); }
+.tabs .tab.is-active { box-shadow: inset 0 -2px 0 var(--purple); }
+.tab-count { transition: transform .2s var(--ease-spring); }
+.tab:hover .tab-count { transform: scale(1.1); }
+
+/* ===== หน้าเข้าสู่ระบบ ===== */
+.auth-brand::before, .auth-brand::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.auth-brand::before { width: 26rem; height: 26rem; right: -8rem; top: -8rem; background: radial-gradient(circle, rgba(255, 255, 255, .14), transparent 65%); animation: bkFloat 14s ease-in-out infinite alternate; }
+.auth-brand::after { width: 22rem; height: 22rem; left: -7rem; bottom: -7rem; background: radial-gradient(circle, rgba(14, 151, 95, .45), transparent 65%); animation: bkFloat 18s ease-in-out infinite alternate-reverse; }
+@keyframes bkFloat { from { transform: translate(0, 0) scale(1); } to { transform: translate(-2rem, 1.5rem) scale(1.1); } }
+.auth-brand > * { position: relative; z-index: 1; }
+.auth-brand-logo, .auth-brand h2, .auth-brand p { animation: bkFadeUp .5s var(--ease-out) both; }
+.auth-brand h2 { animation-delay: .08s; } .auth-brand p { animation-delay: .14s; }
+.auth-point { animation: bkFadeUp .45s var(--ease-out) both; }
+.auth-point:nth-child(1) { animation-delay: .22s; } .auth-point:nth-child(2) { animation-delay: .3s; } .auth-point:nth-child(3) { animation-delay: .38s; }
+.auth-point span { transition: transform .25s var(--ease-spring), background .2s ease; }
+.auth-point:hover span { transform: scale(1.12) rotate(-6deg); background: rgba(255, 255, 255, .24); }
+.auth-card { animation: bkCard .5s .1s var(--ease-out) both; }
+@keyframes bkCard { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+.auth-card-logo { animation: bkLogo .7s .25s var(--ease-spring) both; }
+@keyframes bkLogo { from { opacity: 0; transform: scale(.6) rotate(-30deg); } to { opacity: 1; transform: none; } }
+.auth-card .input { height: 2.75rem; }
+.auth-card .btn-primary { min-height: 2.75rem; font-size: .95rem; background: linear-gradient(135deg, var(--purple), var(--purple-600)); }
+.auth-card .btn-primary:hover { background: linear-gradient(135deg, var(--purple-600), var(--purple-dark)); }
+
+/* เตือน Caps Lock */
+.caps-hint { margin-top: .4rem; font-size: .8rem; color: var(--warning); animation: bkFadeDown .2s ease both; }
+
+/* รูปตัวอย่างในรายการ Slide Show / Popup ใหญ่ขึ้น ดูออกว่าเป็นภาพไหน */
+.table .thumb { width: 3.5rem; height: 3.5rem; border-radius: .5rem; box-shadow: 0 1px 3px rgba(42, 27, 69, .12); }
+.table .thumb-wide { width: 7.5rem; height: 3.5rem; }
