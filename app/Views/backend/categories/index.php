@@ -27,13 +27,12 @@ $c       = $edit ?? [];
     <?php else: ?>
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th class="handle" hidden></th><th>ชื่อหมวด</th><th>slug</th><th><?= esc($countLabel) ?></th><th>เปิดใช้งาน</th><th></th></tr></thead>
+            <thead><tr><th class="handle" hidden></th><th>ชื่อหมวด</th><th><?= esc($countLabel) ?></th><th>เปิดใช้งาน</th><th></th></tr></thead>
             <tbody data-sortable>
             <?php foreach ($rows as $row): ?>
                 <tr data-id="<?= (int) $row['id'] ?>">
                     <td class="handle" hidden><?= icon('bars-3') ?></td>
                     <td><?= esc($row['name_th']) ?><?php if ($row['name_en']): ?><span class="cell-sub"><?= esc($row['name_en']) ?></span><?php endif ?></td>
-                    <td class="muted"><?= esc($row['slug']) ?></td>
                     <td><?= badge(number_format($row['item_count'])) ?></td>
                     <td><input type="checkbox" class="toggle" role="switch" aria-label="เปิดใช้งาน <?= esc($row['name_th'], 'attr') ?>" data-toggle-url="<?= site_url($path . '/' . $row['id'] . '/toggle') ?>"<?= $row['is_active'] ? ' checked' : '' ?>></td>
                     <td class="cell-actions">
@@ -67,7 +66,6 @@ $c       = $edit ?? [];
             <div class="grid-2" style="display:grid;gap:1.25rem 1.5rem">
                 <?= text_field('name_th', ['label' => 'ชื่อหมวด (ภาษาไทย)', 'value' => $c['name_th'] ?? '', 'required' => true, 'maxlength' => 100]) ?>
                 <?= text_field('name_en', ['label' => 'ชื่อหมวด (ภาษาอังกฤษ)', 'value' => $c['name_en'] ?? '', 'maxlength' => 100, 'hint' => 'เว้นว่างได้ — หน้าเว็บภาษาอังกฤษจะใช้ภาษาไทยแทน']) ?>
-                <?= text_field('slug', ['label' => 'ชื่อใน URL (slug)', 'value' => $c['slug'] ?? '', 'maxlength' => 100, 'pattern' => '[a-zA-Z0-9\-\s]*', 'pattern_message' => 'ใช้ได้เฉพาะ a-z, 0-9 และขีด (-)', 'hint' => 'a-z, 0-9 และขีด (-) · เว้นว่างเพื่อสร้างจากชื่อภาษาอังกฤษ']) ?>
                 <?= toggle_field('is_active', ['label' => 'เปิดใช้งาน', 'value' => $c['is_active'] ?? 1]) ?>
             </div>
             <div class="modal-actions">

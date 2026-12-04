@@ -14,6 +14,11 @@ class Auth extends BackendController
             return redirect()->to(site_url('backend'));
         }
 
+        // ติ๊ก "จดจำฉัน" ไว้: เปิดหน้าเข้าสู่ระบบ (เช่นจากบุ๊กมาร์ก) แล้วเข้าระบบให้เลย ไม่ต้องกรอกใหม่
+        if ($this->auth->loginFromRememberCookie()) {
+            return redirect()->to(site_url('backend'))->withCookies();
+        }
+
         return view('auth/login');
     }
 

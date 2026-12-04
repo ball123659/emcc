@@ -151,16 +151,11 @@ $status = (string) field_value('status', $n['status'] ?? 'draft');
                 <?= date_field('published_at', ['label' => 'วันที่เผยแพร่', 'value' => $n['published_at'] ?? '', 'hint' => 'เว้นว่าง = เผยแพร่วันนี้ · เลือกวันในอนาคต = ตั้งเวลาเผยแพร่ (ขึ้นหน้าเว็บตั้งแต่ 00:00 น. ของวันนั้น)']) ?>
                 <?= select_field('category_id', ['label' => 'หมวดหมู่', 'options' => $categories, 'placeholder' => 'เลือก', 'value' => $n['category_id'] ?? '', 'required' => true]) ?>
                 <?= toggle_field('is_pinned', ['label' => 'ปักหมุดไว้บนสุด', 'value' => $n['is_pinned'] ?? 0]) ?>
-                <?= text_field('slug', [
-                    'label' => 'ชื่อใน URL (slug)', 'value' => $n['slug'] ?? '', 'maxlength' => 200, 'prefix' => '/news/', 'disabled' => $locked,
-                    'pattern' => '[a-zA-Z0-9\-]*', 'pattern_message' => 'ใช้ได้เฉพาะ a-z, 0-9 และขีด (-) ห้ามมีช่องว่างหรือภาษาไทย',
-                    'hint' => $locked ? 'ข่าวเผยแพร่แล้ว เปลี่ยนไม่ได้ เพื่อไม่ให้ลิงก์ที่แชร์ไปแล้วใช้ไม่ได้'
-                        : 'เว้นว่างเพื่อสร้างอัตโนมัติ (ปี-เดือน-ชื่อภาษาอังกฤษ หรือ ปี-เดือน-เลขข่าว) · ใช้ได้เฉพาะ a-z, 0-9 และขีด (-) · เปลี่ยนได้จนกว่าจะเผยแพร่',
-                ]) ?>
                 <?php if (! $isNew): ?>
                 <dl class="kv">
                     <dt>ยอดเข้าชม</dt><dd><?= number_format((int) $n['view_count']) ?></dd>
                     <dt>แก้ไขล่าสุด</dt><dd><?= esc(th_datetime($n['updated_at'])) ?></dd>
+                    <dt>หน้าเว็บ</dt><dd><a href="<?= esc(site_url('news/' . rawurlencode($n['slug'])), 'attr') ?>" target="_blank" rel="noopener"><?= esc($locked ? 'เปิดดูข่าว' : 'ดูตัวอย่าง') ?> ↗</a></dd>
                 </dl>
                 <?php endif ?>
             <?= section_close() ?>

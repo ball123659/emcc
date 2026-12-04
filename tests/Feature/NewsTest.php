@@ -13,7 +13,7 @@ final class NewsTest extends TestCase
 {
     private function form(array $override = []): array
     {
-        return $override + ['title_th' => ' ข่าวทดสอบ ', 'content_th' => '<p>เนื้อหา</p>', 'status' => 'draft', 'category_id' => '1', 'is_pinned' => '0', 'slug' => ''];
+        return $override + ['title_th' => ' ข่าวทดสอบ ', 'content_th' => '<p>เนื้อหา</p>', 'status' => 'draft', 'category_id' => '1', 'is_pinned' => '0'];
     }
 
     private function news(array $data = []): int
@@ -95,12 +95,12 @@ final class NewsTest extends TestCase
     public function testValidation(): void
     {
         $admin = $this->admin();
-        $this->actingAs($admin)->post('backend/news', $this->form(['title_th' => '', 'content_th' => '<p><br></p>', 'category_id' => '', 'slug' => 'มีภาษาไทย']));
+        $this->actingAs($admin)->post('backend/news', $this->form(['title_th' => '', 'content_th' => '<p><br></p>', 'category_id' => '']));
         $errors = session('errors');
         $this->assertSame('กรุณากรอกหัวข้อข่าวภาษาไทย', $errors['title_th']);
         $this->assertSame('กรุณากรอกเนื้อหาข่าวภาษาไทย', $errors['content_th']);
         $this->assertSame('กรุณาเลือกหมวดหมู่', $errors['category_id']);
-        $this->assertStringContainsString('a-z', $errors['slug']);
+        $this->assertArrayNotHasKey('slug', $errors, 'ไม่มีช่อง slug ให้กรอกแล้ว');
 
         $this->actingAs($admin)->post('backend/news', $this->form());
         $this->assertSame('กรุณาเลือกรูปปก', session('errors')['cover_image']);
@@ -178,5 +178,22 @@ final class NewsTest extends TestCase
 
         $this->actingAs($admin)->post('backend/news-categories/' . $second['id'] . '/delete');
         $this->assertNull((new NewsCategoryModel())->find($second['id']));
+    }
+
+    public function testSlugIsAlwaysAutomatic(): void
+    {
+        $admin = $this->admin();
+
+        // หมวด: ตั้ง slug อัตโนมัติจากชื่ออังกฤษ ส่ง slug มาเองไม่มีผล และแก้ชื่อแล้ว slug เดิมไม่เปลี่ยน
+        $this->actingAs($admin)->post('backend/news-categories', ['name_th' => 'หมวดทดสอบ', 'name_en' => 'Test Group', 'is_active' => '1', 'slug' => 'hacked']);
+        $cat = db_connect()->table('news_categories')->where('name_th', 'หมวดทดสอบ')->get()->getRowArray();
+        $this->assertSame('test-group', $cat['slug']);
+
+        $this->actingAs($admin)->post('backend/news-categories/' . $cat['id'], ['name_th' => 'หมวดเปลี่ยนชื่อ', 'name_en' => 'Renamed', 'is_active' => '1']);
+        $this->assertSame('test-group', db_connect()->table('news_categories')->where('id', $cat['id'])->get()->getRow()->slug);
+
+        // ข่าว: ส่ง slug มาเองไม่มีผล
+        $this->actingAs($admin)->post('backend/news', $this->form(['title_en' => 'Auto Slug', 'slug' => 'my-own-slug']));
+        $this->assertSame(0, db_connect()->table('news')->where('slug', 'my-own-slug')->countAllResults());
     }
 }
