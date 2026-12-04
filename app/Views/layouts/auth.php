@@ -17,15 +17,17 @@ $version = static fn (string $file) => base_url($file) . '?v=' . @filemtime(FCPA
 </head>
 <body>
 <div class="auth">
+    <div class="auth-bg" aria-hidden="true"><img src="<?= base_url('assets/img/hero-emcc.webp') ?>" alt=""></div>
     <aside class="auth-brand" aria-hidden="true">
         <div class="auth-brand-logo"><img src="<?= base_url('assets/img/ieat-logo.png') ?>" alt=""><span>EMCC<small>การนิคมอุตสาหกรรมแห่งประเทศไทย</small></span></div>
         <div>
+            <span class="auth-kicker"><span class="live-dot"></span> Environmental Monitoring &amp; Control Center</span>
             <h2>ศูนย์เฝ้าระวังและควบคุม<br>คุณภาพสิ่งแวดล้อม</h2>
             <p>ระบบจัดการเนื้อหาเว็บไซต์ — ข่าวประชาสัมพันธ์ ไฮไลต์หน้าแรก และไฟล์เผยแพร่</p>
             <div class="auth-points">
                 <div class="auth-point"><span>📰</span> ประกาศข่าวและกิจกรรมได้ในไม่กี่ขั้นตอน</div>
                 <div class="auth-point"><span>🛡️</span> ไฟล์ทุกไฟล์ผ่านการตรวจความปลอดภัยก่อนเผยแพร่</div>
-                <div class="auth-point"><span>🌿</span> Environmental Monitoring &amp; Control Center</div>
+                <div class="auth-point"><span>🌿</span> แสดงผลบนเว็บไซต์ทันทีหลังบันทึก</div>
             </div>
         </div>
         <div class="auth-foot">© <?= date('Y') ?> EMCC · สำหรับเจ้าหน้าที่เท่านั้น</div>
@@ -37,6 +39,7 @@ $version = static fn (string $file) => base_url($file) . '?v=' . @filemtime(FCPA
             <h1><?= esc($title ?? 'เข้าสู่ระบบ') ?></h1>
             <?= $this->renderSection('content') ?>
         </div>
+        <a class="auth-back" href="<?= site_url('/') ?>">← กลับไปหน้าเว็บไซต์</a>
     </main>
 </div>
 <div class="toasts" aria-live="polite" data-toasts></div>
