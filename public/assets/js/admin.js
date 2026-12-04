@@ -1292,3 +1292,40 @@
         input.addEventListener('blur', function() { hint.hidden = true; });
     });
 })();
+/* หน้าเข้าสู่ระบบ: พิมพ์ป้ายทีละตัว + สลับคำวน */
+(function() {
+    "use strict";
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var type = document.querySelector('.auth-type[data-type]');
+    if (type && !reduce) {
+        var text = type.getAttribute('data-type');
+        type.textContent = '';
+        type.classList.add('is-typing');
+        Array.prototype.forEach.call(text, function(ch, i) {
+            var s = document.createElement('span');
+            s.className = 'ch';
+            s.textContent = ch;
+            s.style.animationDelay = (0.15 + i * 0.035) + 's';
+            type.appendChild(s);
+        });
+        setTimeout(function() { type.classList.remove('is-typing'); }, (0.15 + text.length * 0.035) * 1000 + 1200);
+    }
+    var box = document.querySelector('[data-rotate]');
+    if (!box || reduce) {
+        return;
+    }
+    var words = box.children;
+    var i = 0;
+    // ความกว้างพอดีคำที่ยาวที่สุด ไม่ให้ข้อความรอบ ๆ กระตุก
+    setInterval(function() {
+        var cur = words[i];
+        cur.classList.remove('is-on');
+        cur.classList.add('is-out');
+        i = (i + 1) % words.length;
+        var next = words[i];
+        next.classList.remove('is-out');
+        void next.offsetWidth;
+        next.classList.add('is-on');
+        setTimeout(function() { cur.classList.remove('is-out'); }, 600);
+    }, 2800);
+})();

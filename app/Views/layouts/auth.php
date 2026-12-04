@@ -17,13 +17,20 @@ $version = static fn (string $file) => base_url($file) . '?v=' . @filemtime(FCPA
 </head>
 <body>
 <div class="auth">
-    <div class="auth-bg" aria-hidden="true"><img src="<?= base_url('assets/img/hero-emcc.webp') ?>" alt=""></div>
+    <div class="auth-bg" aria-hidden="true"><picture><source media="(max-width: 1023px)" srcset="<?= base_url('assets/img/auth-bg-sm.webp') ?>"><img src="<?= base_url('assets/img/auth-bg.webp') ?>" alt=""></picture></div>
     <aside class="auth-brand" aria-hidden="true">
         <div class="auth-brand-logo"><img src="<?= base_url('assets/img/ieat-logo.png') ?>" alt=""><span>EMCC<small>การนิคมอุตสาหกรรมแห่งประเทศไทย</small></span></div>
         <div>
-            <span class="auth-kicker"><span class="live-dot"></span> Environmental Monitoring &amp; Control Center</span>
-            <h2>ศูนย์เฝ้าระวังและควบคุม<br>คุณภาพสิ่งแวดล้อม</h2>
-            <p>ระบบจัดการเนื้อหาเว็บไซต์ — ข่าวประชาสัมพันธ์ ไฮไลต์หน้าแรก และไฟล์เผยแพร่</p>
+            <span class="auth-kicker"><span class="live-dot"></span> <span class="auth-type" data-type="Environmental Monitoring &amp; Control Center">Environmental Monitoring &amp; Control Center</span></span>
+            <h2 class="auth-title"><span class="auth-line">ศูนย์เฝ้าระวังและควบคุม</span><span class="auth-line">คุณภาพสิ่งแวดล้อม</span></h2>
+            <p class="auth-rotate">ระบบจัดการ
+                <span class="auth-words" data-rotate>
+                    <span class="is-on">ข่าวประชาสัมพันธ์</span>
+                    <span>ไฮไลต์หน้าแรก</span>
+                    <span>Popup ประกาศ</span>
+                    <span>ไฟล์เผยแพร่</span>
+                </span>
+                ของเว็บไซต์ EMCC</p>
             <div class="auth-points">
                 <div class="auth-point"><span>📰</span> ประกาศข่าวและกิจกรรมได้ในไม่กี่ขั้นตอน</div>
                 <div class="auth-point"><span>🛡️</span> ไฟล์ทุกไฟล์ผ่านการตรวจความปลอดภัยก่อนเผยแพร่</div>

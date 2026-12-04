@@ -825,3 +825,50 @@ html.dark .auth-card .input, html.dark .auth-card .input-addon-btn { background-
     .auth-main { min-height: 100vh; padding: 2rem 1rem; }
 }
 @media (max-width: 767px) { .auth-card { padding: 2rem 1.4rem 1.75rem; border-radius: 1.4rem; } }
+
+/* ===== หน้าเข้าสู่ระบบ: ภาพไม่มีรอยต่อ + ตัวอักษรเคลื่อนไหว ===== */
+.auth-bg img { object-position: 50% 50%; filter: saturate(1.1); }
+.auth::before { background:
+    linear-gradient(100deg, rgba(42, 27, 69, .95) 0%, rgba(54, 34, 88, .88) 30%, rgba(78, 50, 118, .7) 52%, rgba(96, 66, 140, .5) 70%, rgba(14, 151, 95, .32) 100%),
+    linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 46px 46px,
+    linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 46px 46px; }
+
+/* หัวข้อ: แต่ละบรรทัดเปิดจากซ้ายไปขวา แล้วมีแสงไล่สีวิ่งผ่านเป็นระยะ */
+.auth-title { display: grid; gap: .1rem; animation: none !important; }
+.auth-line {
+    display: block; width: fit-content;
+    background: linear-gradient(100deg, #fff 0%, #fff 38%, #c9f5df 46%, #e8d9ff 52%, #fff 60%, #fff 100%);
+    background-size: 260% 100%; background-position: 100% 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding: .18em .05em .12em 0; margin: -.18em 0 -.12em; /* เผื่อสระ/วรรณยุกต์ไทยด้านบน-ล่างไม่ให้ถูกตัด */
+    clip-path: inset(-30% 100% -30% 0);
+    animation: bkWipe .9s var(--ease-out) forwards, bkShineText 5s 1.8s ease-in-out infinite;
+}
+.auth-line:nth-child(1) { animation-delay: .25s, 1.8s; }
+.auth-line:nth-child(2) { animation-delay: .6s, 2.1s; }
+@keyframes bkWipe { to { clip-path: inset(-30% 0 -30% 0); } }
+@keyframes bkShineText { 0% { background-position: 100% 0; } 40%, 100% { background-position: 0 0; } }
+
+/* ป้ายด้านบน: พิมพ์ทีละตัว */
+.auth-type .ch { opacity: 0; display: inline-block; animation: bkType .01s forwards; white-space: pre; }
+@keyframes bkType { to { opacity: 1; } }
+.auth-type.is-typing::after { content: ""; display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -2px; background: #7df2b1; animation: bkCaret .8s steps(1) infinite; }
+@keyframes bkCaret { 50% { opacity: 0; } }
+
+/* คำที่สลับวน: ระบบจัดการ [ข่าว / ไฮไลต์ / Popup / ไฟล์] */
+.auth-rotate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4rem; animation: bkFadeUp .5s 1s var(--ease-out) both !important; }
+.auth-words { position: relative; display: inline-grid; overflow: hidden; vertical-align: bottom; height: 1.8em; }
+.auth-words > span { grid-area: 1 / 1; font-weight: 600; color: #b8f0d4; opacity: 0; transform: translateY(100%); transition: transform .55s var(--ease-spring), opacity .4s ease; white-space: nowrap; }
+.auth-words > span.is-on { opacity: 1; transform: none; }
+.auth-words > span.is-out { opacity: 0; transform: translateY(-100%); }
+.auth-words::after { content: ""; position: absolute; left: 0; right: 0; bottom: .15em; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #7df2b1, transparent); transform-origin: left; animation: bkUnderline 2.8s ease-in-out infinite; }
+@keyframes bkUnderline { 0% { transform: scaleX(0); } 30%, 80% { transform: scaleX(1); } 100% { transform: scaleX(0); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-line { clip-path: none; color: #fff; -webkit-text-fill-color: #fff; }
+    .auth-type .ch { opacity: 1; }
+}
+/* วงแสงเดิมถูกตัดที่ขอบกลางจอ (เห็นเป็นเส้นแบ่งสี) — ย้ายไปไว้บนพื้นหลังทั้งหน้า */
+.auth-brand { overflow: visible; }
+.auth-brand::before { display: none; }
+.auth::after { content: ""; position: absolute; z-index: -1; width: 46rem; height: 46rem; left: 30%; top: -22rem; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .10), transparent 62%); pointer-events: none; animation: bkFloat 16s ease-in-out infinite alternate; }
