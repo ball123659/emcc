@@ -759,3 +759,20 @@ html.dark .bar-row .bar-cell::before { background: linear-gradient(90deg, rgba(1
 /* รูปตัวอย่างในรายการ Slide Show / Popup ใหญ่ขึ้น ดูออกว่าเป็นภาพไหน */
 .table .thumb { width: 3.5rem; height: 3.5rem; border-radius: .5rem; box-shadow: 0 1px 3px rgba(42, 27, 69, .12); }
 .table .thumb-wide { width: 7.5rem; height: 3.5rem; }
+
+/* ===== ฟอร์ม ===== */
+/* คอลัมน์ขวา (การเผยแพร่ ฯลฯ) ติดหน้าจอขณะเลื่อนเนื้อหายาว — ไม่ต้องเลื่อนกลับขึ้นไปเปลี่ยนสถานะ/หมวด */
+@media (min-width: 1101px) {
+    .layout-main-aside > div:last-child { position: sticky; top: calc(var(--topbar-height) + 1rem); align-self: start; }
+}
+/* สิทธิ์รายหน้า: เลือกแบบการ์ด เห็นชัดว่าอันไหนเลือกแล้ว */
+.checkbox-grid .check-inline { padding: .75rem .9rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); transition: border-color .15s ease, background .15s ease, box-shadow .15s ease, transform .15s var(--ease-out); }
+.checkbox-grid .check-inline:hover { border-color: var(--purple); transform: translateY(-1px); }
+.checkbox-grid .check-inline:has(input:checked) { border-color: var(--purple); background: var(--purple-50); box-shadow: inset 0 0 0 1px var(--purple); color: var(--purple-dark); }
+.checkbox-grid .check-inline input { accent-color: var(--purple); width: 1.05rem; height: 1.05rem; }
+html.dark .checkbox-grid .check-inline:has(input:checked) { background: rgba(185, 151, 232, .14); color: inherit; }
+/* รูปที่เลือกใน dropzone โผล่แบบนุ่ม */
+.dropzone.has-file .dropzone-preview { animation: bkFadeUp .3s var(--ease-out) both; }
+.dropzone:hover { border-color: var(--purple); }
+/* แท็บภาษา (ไทย / English) ในฟอร์ม */
+.inner-tabs .tab-list button { transition: background .15s ease, color .15s ease; }
