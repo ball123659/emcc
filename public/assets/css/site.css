@@ -896,8 +896,8 @@ html.dark .contact-map { filter: brightness(.88) saturate(.9); }
 .footer-social svg { width: 18px; height: 18px; fill: #fff; }
 
 /* ----- เปลี่ยนหน้าแบบนุ่มนวล (ทุกเบราว์เซอร์) ----- */
-.js main, .js .footer { animation: pageIn .5s cubic-bezier(.2, .7, .2, 1) both; }
-.js body.page-leaving main, .js body.page-leaving .footer { opacity: 0; transform: translateY(-10px); transition: opacity .28s ease, transform .28s ease; }
+.js main, .js .footer { animation: pageIn .38s cubic-bezier(.2, .7, .2, 1) both; }
+.js body.page-leaving main, .js body.page-leaving .footer { opacity: 0; transform: translateY(-6px); transition: opacity .16s ease, transform .16s ease; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 1060px) {

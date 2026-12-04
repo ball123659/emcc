@@ -1152,3 +1152,31 @@
         });
     }
 })();
+/* ตัวเลขสถิติแดชบอร์ดนับขึ้นจาก 0 (ข้ามเมื่อผู้ใช้ตั้งลดการเคลื่อนไหว) */
+(function() {
+    "use strict";
+    var nums = document.querySelectorAll('.stat [data-count]');
+    if (!nums.length || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        return;
+    }
+    Array.prototype.forEach.call(nums, function(el) {
+        var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+        if (target === 0) {
+            return;
+        }
+        var start = null;
+        var duration = Math.min(1400, 500 + target * 20);
+        el.textContent = '0';
+        function step(ts) {
+            if (start === null) {
+                start = ts;
+            }
+            var p = Math.min(1, (ts - start) / duration);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString();
+            if (p < 1) {
+                window.requestAnimationFrame(step);
+            }
+        }
+        window.requestAnimationFrame(step);
+    });
+})();
