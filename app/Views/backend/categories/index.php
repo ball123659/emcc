@@ -16,7 +16,7 @@ $c       = $edit ?? [];
         <button type="button" class="icon-btn" data-reorder-toggle aria-pressed="false" title="ลากเพื่อจัดลำดับ" aria-label="จัดลำดับ"><?= icon('arrows-up-down') ?></button>
         <?php endif ?>
         <div class="spacer"></div>
-        <form method="get" action="<?= esc($base, 'attr') ?>" class="table-search" role="search">
+        <form method="get" action="<?= esc($base, 'attr') ?>" class="table-search" role="search"><button type="submit" class="sr-only">ค้นหา</button>
             <?= icon('magnifying-glass') ?>
             <input type="search" name="q" class="input" value="<?= esc($q, 'attr') ?>" placeholder="ค้นหา" aria-label="ค้นหา">
         </form>
@@ -27,7 +27,7 @@ $c       = $edit ?? [];
     <?php else: ?>
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th class="handle" hidden></th><th>ชื่อหมวด</th><th><?= esc($countLabel) ?></th><th>เปิดใช้งาน</th><th></th></tr></thead>
+            <thead><tr><th scope="col" class="handle" hidden></th><th scope="col">ชื่อหมวด</th><th scope="col"><?= esc($countLabel) ?></th><th scope="col">เปิดใช้งาน</th><th scope="col"></th></tr></thead>
             <tbody data-sortable>
             <?php foreach ($rows as $row): ?>
                 <tr data-id="<?= (int) $row['id'] ?>">

@@ -270,6 +270,7 @@ class Auth
         $this->refresh();
 
         $this->issueRememberToken((int) $user['id']);
+        ActivityLogger::log('login', 'users', $user['id'], 'เข้าสู่ระบบอัตโนมัติ (จดจำการเข้าสู่ระบบ)', null, (int) $user['id']);
 
         return true;
     }

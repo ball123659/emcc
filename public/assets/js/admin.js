@@ -1242,8 +1242,8 @@
     "use strict";
     var dirty = false;
     var forms = Array.prototype.filter.call(document.querySelectorAll('.main form[method="post"], .main form[method="POST"]'), function(f) {
-        // เฉพาะฟอร์มกรอกข้อมูลจริง (มีช่องที่ผู้ใช้แก้ได้) ไม่รวมฟอร์มปุ่มลบ/สลับสถานะ
-        return f.querySelector('input:not([type="hidden"]):not([type="submit"]), textarea, select');
+        // เฉพาะฟอร์มกรอกข้อมูลจริง (มีช่องที่ผู้ใช้แก้ได้) ไม่รวมฟอร์มปุ่มลบ/สลับสถานะ และฟอร์มในหน้าต่าง modal (ปิดแล้วถือว่ายกเลิก)
+        return !f.closest('.modal') && f.querySelector('input:not([type="hidden"]):not([type="submit"]), textarea, select');
     });
     forms.forEach(function(form) {
         var mark = function(e) {

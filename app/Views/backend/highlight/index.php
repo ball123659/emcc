@@ -23,7 +23,7 @@ $reorder   = $tab !== 'trashed' && $q === '';
         <button type="button" class="icon-btn" data-reorder-toggle aria-pressed="false" title="ลากเพื่อจัดลำดับ" aria-label="จัดลำดับ"><?= icon('arrows-up-down') ?></button>
         <?php endif ?>
         <div class="spacer"></div>
-        <form method="get" action="<?= esc($base, 'attr') ?>" class="table-search" role="search">
+        <form method="get" action="<?= esc($base, 'attr') ?>" class="table-search" role="search"><button type="submit" class="sr-only">ค้นหา</button>
             <?php if ($tab !== 'all'): ?><input type="hidden" name="tab" value="<?= esc($tab, 'attr') ?>"><?php endif ?>
             <?= icon('magnifying-glass') ?>
             <input type="search" name="q" class="input" value="<?= esc($q, 'attr') ?>" placeholder="ค้นหา" aria-label="ค้นหา">
@@ -42,14 +42,14 @@ $reorder   = $tab !== 'trashed' && $q === '';
         <table class="table">
             <thead>
                 <tr>
-                    <?php if ($reorder): ?><th class="handle" hidden></th><?php endif ?>
-                    <th>รูป</th>
-                    <th>ชื่อเรียก</th>
-                    <th>ลิงก์</th>
-                    <th>ช่วงวันที่แสดง</th>
-                    <th>สถานะ</th>
-                    <th><?= $tab === 'trashed' ? 'ลบเมื่อ' : 'เปิดแสดง' ?></th>
-                    <th></th>
+                    <?php if ($reorder): ?><th scope="col" class="handle" hidden></th><?php endif ?>
+                    <th scope="col">รูป</th>
+                    <th scope="col">ชื่อเรียก</th>
+                    <th scope="col">ลิงก์</th>
+                    <th scope="col">ช่วงวันที่แสดง</th>
+                    <th scope="col">สถานะ</th>
+                    <th scope="col"><?= $tab === 'trashed' ? 'ลบเมื่อ' : 'เปิดแสดง' ?></th>
+                    <th scope="col"></th>
                 </tr>
             </thead>
             <tbody<?= $reorder ? ' data-sortable' : '' ?>>

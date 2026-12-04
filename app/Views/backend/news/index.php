@@ -15,7 +15,7 @@ $base = site_url('backend/news');
 
 <?= $this->section('content') ?>
 <div class="card table-card">
-    <form method="get" action="<?= esc($base, 'attr') ?>" class="table-toolbar" role="search">
+    <form method="get" action="<?= esc($base, 'attr') ?>" class="table-toolbar" role="search"><button type="submit" class="sr-only">ค้นหา</button>
         <?php foreach (['tab', 'per_page', 'sort', 'dir'] as $k): if (isset($query[$k])): ?><input type="hidden" name="<?= $k ?>" value="<?= esc($query[$k], 'attr') ?>"><?php endif; endforeach ?>
         <div class="filters">
             <select name="category" class="input select" data-autosubmit aria-label="หมวดหมู่">
@@ -44,13 +44,13 @@ $base = site_url('backend/news');
         <table class="table">
             <thead>
                 <tr>
-                    <th>รูปปก</th>
-                    <th>หัวข้อข่าว</th>
-                    <th>ปักหมุด</th>
-                    <th>สถานะ</th>
-                    <th><?= sort_link('วันที่เผยแพร่', 'published_at', $base, $query, $sort, $dir) ?></th>
-                    <th><?= sort_link('เข้าชม', 'view_count', $base, $query, $sort, $dir) ?></th>
-                    <th></th>
+                    <th scope="col">รูปปก</th>
+                    <th scope="col">หัวข้อข่าว</th>
+                    <th scope="col">ปักหมุด</th>
+                    <th scope="col">สถานะ</th>
+                    <th scope="col"><?= sort_link('วันที่เผยแพร่', 'published_at', $base, $query, $sort, $dir) ?></th>
+                    <th scope="col"><?= sort_link('เข้าชม', 'view_count', $base, $query, $sort, $dir) ?></th>
+                    <th scope="col"></th>
                 </tr>
             </thead>
             <tbody>

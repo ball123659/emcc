@@ -343,7 +343,7 @@ if (! function_exists('image_field')) {
             ]) . '>'
             . '<div class="dropzone-empty">' . icon('arrow-up-tray', 'icon dz-icon') . '<span>ลากรูปมาวางที่นี่ หรือ <u>คลิกเพื่อเลือกไฟล์</u></span></div>'
             . '<div class="dropzone-preview">'
-            . '<img alt="" src="' . esc((string) $current, 'attr') . '"' . ($current ? '' : ' hidden') . '>'
+            . '<img alt=""' . ($current ? ' src="' . esc((string) $current, 'attr') . '"' : ' hidden') . '>'
             . '<div class="dropzone-meta"><span class="dropzone-name">' . ($current ? 'รูปปัจจุบัน' : '') . '</span>'
             . '<button type="button" class="link-btn" data-dropzone-change>เปลี่ยนรูป</button></div>'
             . '</div></div>';

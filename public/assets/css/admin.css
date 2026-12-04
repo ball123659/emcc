@@ -878,3 +878,15 @@ html.dark .auth-card .input, html.dark .auth-card .input-addon-btn { background-
     a.stat.is-link::after { display: none; }
     .welcome-actions a { flex: 1 1 calc(50% - .6rem); justify-content: center; }
 }
+
+/* มือถือ: กันเนื้อหาล้นจอ (grid เดิมขยายตามของที่กว้างที่สุด เช่นแถบเครื่องมือของกล่องพิมพ์) */
+.page-body, .layout-main-aside > div, .card-body { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.card-body.grid-2, .card-body.grid-3 { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+.card-body.grid-3 { --cols: 3; }
+.tab-list { flex-wrap: wrap; }
+@media (max-width: 767px) {
+    .card-body.grid-2, .card-body.grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .tab-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .tab-list::-webkit-scrollbar { display: none; }
+    .tab-list > * { flex-shrink: 0; }
+}
