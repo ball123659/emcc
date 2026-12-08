@@ -4,6 +4,8 @@ use CodeIgniter\Router\RouteCollection;
 
 // หน้าบ้าน: รับทั้ง GET และ HEAD (ระบบตรวจเว็บล่ม / ตัวตรวจลิงก์ใช้ HEAD)
 $routes->match(['GET', 'HEAD'], '/', 'Site::home');
+$routes->get('api/monitoring-map', 'MonitoringMap::index');
+$routes->get('dev/map', 'MonitoringMap::preview'); // หน้าทดสอบแผนที่ ไม่ใช้ DB เปิดได้เฉพาะ development
 $routes->match(['GET', 'HEAD'], 'news', 'Site::news');
 $routes->match(['GET', 'HEAD'], 'about', 'Site::about');
 $routes->match(['GET', 'HEAD'], 'contact', 'Site::contact');
