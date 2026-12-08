@@ -479,7 +479,7 @@ if (! function_exists('sparkline')) {
 
         return '<svg class="sparkline" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">'
             . '<polygon points="0,30 ' . $line . ' 100,30" class="sparkline-fill"/>'
-            . '<polyline points="' . $line . '" class="sparkline-line"/></svg>';
+            . '<polyline points="' . $line . '" class="sparkline-line" pathLength="1"/></svg>';
     }
 }
 

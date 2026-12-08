@@ -7,7 +7,6 @@ use App\Models\DownloadModel;
 use App\Models\NewsModel;
 use App\Models\PopupModel;
 use App\Models\SlideModel;
-use App\Models\UserModel;
 
 class Dashboard extends BackendController
 {
@@ -56,7 +55,6 @@ class Dashboard extends BackendController
 
         if ($data['showSummary']) {
             $data += $this->summary();
-            $data['todos'] = $this->todos();
         }
 
         if ($data['showLogs']) {
@@ -90,9 +88,6 @@ class Dashboard extends BackendController
                 'downloadTotal'  => (int) ((new DownloadModel())->selectSum('download_count')->first()['download_count'] ?? 0),
             ],
             'newsPerMonth' => $this->newsPerMonth(),
-            'activePopups' => (new PopupModel())->whereStatus(DisplayWindowModel::STATUS_SHOWING)->orderBy('end_date')->orderBy('sort_order')->findAll(5),
-            'popularDownloads' => (new DownloadModel())->where('download_count >', 0)->orderBy('download_count', 'desc')->findAll(5),
-            'popularNews'      => (new NewsModel())->where('view_count >', 0)->orderBy('view_count', 'desc')->findAll(5),
         ];
     }
 
@@ -111,44 +106,5 @@ class Dashboard extends BackendController
         }
 
         return $result;
-    }
-
-    private function todos(): array
-    {
-        $today = date('Y-m-d');
-        $in3   = date('Y-m-d', strtotime('+3 days'));
-        $items = [];
-
-        if ($this->auth->canViewPage('popups')) {
-            $items[] = [(new PopupModel())->whereStatus(DisplayWindowModel::STATUS_SHOWING)->where('end_date <=', $in3)->countAllResults(),
-                'Popup ใกล้หมดอายุ', 'ภายใน 3 วัน — ต่ออายุหรือเตรียมรายการใหม่', '#e0891b', site_url('backend/popups?tab=showing')];
-        }
-
-        if ($this->auth->canViewPage('slides')) {
-            $items[] = [(new SlideModel())->where('is_active', 1)->where('end_date >=', $today)->where('end_date <=', $in3)->countAllResults(),
-                'สไลด์ใกล้หมดอายุ', 'ภายใน 3 วัน', '#e0891b', site_url('backend/slides')];
-        }
-
-        if ($this->auth->canViewPage('news')) {
-            $items[] = [(new NewsModel())->where('status', 'published')->where('DATE(published_at)', $today)->countAllResults(),
-                'ข่าวที่เผยแพร่วันนี้', 'รวมข่าวที่ตั้งเวลาไว้สำหรับวันนี้', '#0e975f', site_url('backend/news?tab=published')];
-            $items[] = [(new NewsModel())->where('status', 'draft')->where('updated_at <', date('Y-m-d H:i:s', strtotime('-7 days')))->countAllResults(),
-                'ข่าวร่างค้างเกิน 7 วัน', 'ตรวจทานแล้วเผยแพร่ หรือลบทิ้ง', '#704a9f', site_url('backend/news?tab=draft')];
-        }
-
-        if ($this->auth->canViewPage('downloads')) {
-            $items[] = [(new DownloadModel())->where('type', 'file')->groupStart()->where('scan_status !=', 'clean')->orWhere('scan_status', null)->groupEnd()->countAllResults(),
-                'ไฟล์ที่สแกนไม่ผ่าน', 'ไม่แสดงบนหน้าเว็บจนกว่าจะอัปไฟล์ใหม่', '#dc2626', site_url('backend/downloads')];
-        }
-
-        if ($this->auth->isAdmin()) {
-            $items[] = [(new UserModel())->where('locked_until >', date('Y-m-d H:i:s'))->countAllResults(),
-                'บัญชีที่ถูกล็อก', 'ใส่รหัสผิดเกินกำหนด — ปลดล็อกหรือรีเซ็ตรหัสได้', '#dc2626', site_url('backend/users')];
-        }
-
-        return array_values(array_map(
-            static fn (array $i) => ['count' => $i[0], 'title' => $i[1], 'sub' => $i[2], 'color' => $i[3], 'url' => $i[4]],
-            array_filter($items, static fn (array $i) => $i[0] > 0),
-        ));
     }
 }

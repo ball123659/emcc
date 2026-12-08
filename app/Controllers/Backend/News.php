@@ -141,7 +141,6 @@ class News extends BackendController
             'published_at' => $this->date('published_at'),
             'category_id'  => (int) $this->request->getPost('category_id') ?: null,
             'is_pinned'    => $this->bool('is_pinned'),
-            'slug'         => $this->input('slug'),
         ];
 
         $errors = $this->check($data, [
@@ -166,18 +165,10 @@ class News extends BackendController
             $errors['category_id'] = 'กรุณาเลือกหมวดหมู่';
         }
 
-        $slugLocked = $news !== null && NewsModel::isSlugLocked($news);
-
-        if ($slugLocked) {
+        // ชื่อใน URL (slug) สร้างอัตโนมัติจากหัวข้อเสมอ — ผู้ใช้ไม่ต้องตั้งเอง
+        // เผยแพร่แล้วล็อกไว้ (ลิงก์ที่แชร์ไปแล้วจะไม่เสีย) / ยังไม่เผยแพร่ สร้างใหม่ตามหัวข้อล่าสุด
+        if ($news !== null && NewsModel::isSlugLocked($news)) {
             unset($data['slug']);
-        } elseif ($data['slug'] !== null) {
-            if (mb_strlen($data['slug']) > 200) {
-                $errors['slug'] = 'ชื่อใน URL ยาวได้ไม่เกิน 200 ตัวอักษร';
-            } elseif (! preg_match('/^[a-zA-Z0-9\-]+$/', $data['slug'])) {
-                $errors['slug'] = 'ใช้ได้เฉพาะ a-z, 0-9 และขีด (-) ห้ามมีช่องว่างหรือภาษาไทย';
-            } elseif ((new NewsModel())->withDeleted()->where('slug', strtolower($data['slug']))->when($news, static fn ($q) => $q->where('id !=', $news['id']))->countAllResults() > 0) {
-                $errors['slug'] = 'ชื่อใน URL นี้ถูกใช้แล้ว (รวมข่าวที่ถูกลบ) กรุณาใช้ชื่ออื่น';
-            }
         } else {
             $data['slug'] = '';
         }

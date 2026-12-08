@@ -198,6 +198,34 @@ class Site extends BaseController
         return view('site/cookies', ['title' => t('นโยบายคุกกี้', 'Cookie Policy'), 'active' => '']);
     }
 
+    /**
+     * sitemap.xml สำหรับเครื่องมือค้นหา — หน้าหลัก + ข่าวที่เผยแพร่ (สูงสุด 5,000 ข่าวล่าสุด)
+     */
+    public function sitemap()
+    {
+        $urls = [];
+
+        foreach (['/', 'news', 'downloads', 'about', 'contact', 'privacy-policy', 'cookie-policy'] as $path) {
+            $urls[] = ['loc' => site_url($path), 'lastmod' => null];
+        }
+
+        $news = (new NewsModel())->select('slug, updated_at, published_at')->published()->findAll(5000);
+
+        foreach ($news as $row) {
+            $urls[] = ['loc' => news_url($row), 'lastmod' => $row['updated_at'] ?? $row['published_at']];
+        }
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+
+        foreach ($urls as $url) {
+            $xml .= '  <url><loc>' . htmlspecialchars($url['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>'
+                . ($url['lastmod'] ? '<lastmod>' . date('Y-m-d', strtotime($url['lastmod'])) . '</lastmod>' : '')
+                . "</url>\n";
+        }
+
+        return $this->response->setContentType('application/xml', 'UTF-8')->setBody($xml . '</urlset>' . "\n");
+    }
+
     public function lang(string $lang): RedirectResponse
     {
         $lang = $lang === 'en' ? 'en' : 'th';

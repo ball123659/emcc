@@ -140,6 +140,22 @@ final class AuthTest extends TestCase
         unset($_COOKIE[Auth::REMEMBER_COOKIE]);
     }
 
+    public function testRememberedUserOpeningLoginPageGoesStraightIn(): void
+    {
+        $this->makeUser(['username' => 'staff']);
+        $res    = $this->post('backend/login', ['username' => 'staff', 'password' => 'secret123', 'remember' => '1']);
+        $cookie = $res->response()->getCookie(Auth::REMEMBER_COOKIE);
+
+        $_COOKIE[Auth::REMEMBER_COOKIE] = $cookie->getValue();
+        $login = $this->withSession(['fresh' => 1])->get('backend/login');
+        $login->assertRedirectTo(site_url('backend'));
+        $this->assertNotNull($login->response()->getCookie(Auth::REMEMBER_COOKIE), 'ส่ง token ใหม่กลับไปด้วย');
+        unset($_COOKIE[Auth::REMEMBER_COOKIE]);
+
+        // ไม่มี cookie จดจำ → แสดงฟอร์มตามปกติ
+        $this->withSession(['fresh' => 2])->get('backend/login')->assertOK();
+    }
+
     public function testLogoutRequiresPostAndClearsSession(): void
     {
         $user = $this->makeUser();

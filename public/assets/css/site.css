@@ -274,7 +274,7 @@ img { max-width: 100%; display: block; }
 .section-title h2 { margin: 0; color: var(--purple-dark); font-size: clamp(22px, 2.5vw, 28px); letter-spacing: -.02em; font-weight: 600; }
 .section-title p { margin: 8px 0 0; color: var(--muted); line-height: 1.65; font-size: 14px; max-width: 680px; }
 
-/* แผนที่ — พื้นที่ของระบบแผนที่ (dev อีกคน) */
+/* แผนที่ — พื้นที่ของระบบแผนที่ (ของพี่ฟู่) */
 .map-section { padding: 40px 0 60px; }
 .map-fullbleed { width: min(1600px, calc(100% - 40px)); margin: 0 auto; }
 .map-box { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow-lg); overflow: hidden; min-height: clamp(300px, 40vh, 480px); }
@@ -896,8 +896,8 @@ html.dark .contact-map { filter: brightness(.88) saturate(.9); }
 .footer-social svg { width: 18px; height: 18px; fill: #fff; }
 
 /* ----- เปลี่ยนหน้าแบบนุ่มนวล (ทุกเบราว์เซอร์) ----- */
-.js main, .js .footer { animation: pageIn .5s cubic-bezier(.2, .7, .2, 1) both; }
-.js body.page-leaving main, .js body.page-leaving .footer { opacity: 0; transform: translateY(-10px); transition: opacity .28s ease, transform .28s ease; }
+.js main, .js .footer { animation: pageIn .38s cubic-bezier(.2, .7, .2, 1) both; }
+.js body.page-leaving main, .js body.page-leaving .footer { opacity: 0; transform: translateY(-6px); transition: opacity .16s ease, transform .16s ease; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 1060px) {

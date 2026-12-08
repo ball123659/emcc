@@ -43,7 +43,11 @@
       document.body.style.overflow = '';
       if (opener && opener.focus) opener.focus();
     }
-    function decide(prefs) { saveConsent(prefs); hideBanner(); closeModal(); }
+    function decide(prefs) {
+      var first = !readConsent();
+      saveConsent(prefs); hideBanner(); closeModal();
+      if (first) document.dispatchEvent(new CustomEvent('emcc:consent'));
+    }
 
     if (!readConsent()) {
       banner.hidden = false;
@@ -245,7 +249,10 @@
     });
 
     // หน่วงให้ผู้เข้าชมเห็นสไลด์แรกก่อน แล้วจึงแสดง popup
-    setTimeout(function () { show(0); }, reduceMotion ? 0 : 2500);
+    // ถ้ายังไม่ได้ตอบแถบคุกกี้ รอให้ตอบก่อน (ไม่ให้ขึ้นซ้อนกัน 2 อย่าง) แล้วค่อยแสดง popup
+    var start = function (delay) { setTimeout(function () { show(0); }, reduceMotion ? 0 : delay); };
+    if (readConsent()) start(2500);
+    else document.addEventListener('emcc:consent', function () { start(600); }, { once: true });
   })();
 
   /* ===== ดาวน์โหลด: กรองตามหมวดและค้นหา ===== */
@@ -516,7 +523,7 @@
   /* ===== เปลี่ยนหน้าแบบนุ่มนวล: กดลิงก์ในเว็บ → เนื้อหาจางออก → ไปหน้าใหม่ (หน้าใหม่ค่อย ๆ จางเข้า) ===== */
   (function () {
     if (reduceMotion) return;
-    var LEAVE_MS = 260;
+    var LEAVE_MS = 150;
 
     document.addEventListener('click', function (e) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

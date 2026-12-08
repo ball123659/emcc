@@ -1152,3 +1152,180 @@
         });
     }
 })();
+/* ตัวเลขสถิติแดชบอร์ดนับขึ้นจาก 0 (ข้ามเมื่อผู้ใช้ตั้งลดการเคลื่อนไหว) */
+(function() {
+    "use strict";
+    var nums = document.querySelectorAll('.stat [data-count]');
+    if (!nums.length || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        return;
+    }
+    Array.prototype.forEach.call(nums, function(el) {
+        var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+        if (target === 0) {
+            return;
+        }
+        var start = null;
+        var duration = Math.min(1400, 500 + target * 20);
+        el.textContent = '0';
+        function step(ts) {
+            if (start === null) {
+                start = ts;
+            }
+            var p = Math.min(1, (ts - start) / duration);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString();
+            if (p < 1) {
+                window.requestAnimationFrame(step);
+            }
+        }
+        window.requestAnimationFrame(step);
+    });
+})();
+/* รายการ (ตาราง): กดตรงไหนของแถวก็เข้าหน้าแก้ไข + ค้นหาอัตโนมัติขณะพิมพ์ */
+(function() {
+    "use strict";
+    // 1) แถวที่มีลิงก์ "แก้ไข" — คลิกพื้นที่ว่างของแถวเพื่อเปิด (ปุ่ม/ลิงก์/สวิตช์/เมนูในแถวยังทำงานตามเดิม)
+    Array.prototype.forEach.call(document.querySelectorAll('.table tbody tr'), function(tr) {
+        var edit = tr.querySelector('a[href$="/edit"]');
+        if (!edit) {
+            return;
+        }
+        tr.classList.add('is-clickable');
+        tr.addEventListener('click', function(e) {
+            // โหมดลากจัดลำดับ: ไม่เปิดหน้าแก้ไข
+            if (tr.closest('.is-reordering') || e.target.closest('a, button, input, select, label, textarea, .row-menu, .handle') || window.getSelection().toString()) {
+                return;
+            }
+            if (e.ctrlKey || e.metaKey) {
+                window.open(edit.href, '_blank');
+            } else {
+                window.location.href = edit.href;
+            }
+        });
+    });
+
+    // 2) ช่องค้นหาในรายการ — พิมพ์แล้วหยุด 0.5 วินาทีจะค้นให้เอง และกลับมาโฟกัสที่ช่องเดิมหลังโหลดหน้า
+    Array.prototype.forEach.call(document.querySelectorAll('.table-search'), function(box) {
+        var input = box.querySelector('input[type="search"], input[name="q"]');
+        var form = input && input.form;
+        if (!form) {
+            return;
+        }
+        var timer = null;
+        var last = input.value;
+        input.addEventListener('input', function() {
+            clearTimeout(timer);
+            timer = setTimeout(function() {
+                if (input.value.trim() === last.trim()) {
+                    return;
+                }
+                try { sessionStorage.setItem('emcc.searchFocus', '1'); } catch (e) {}
+                // เริ่มค้นจากหน้าแรกของผลลัพธ์เสมอ
+                var page = form.querySelector('input[name="page"]');
+                if (page) {
+                    page.value = '1';
+                }
+                form.submit();
+            }, 500);
+        });
+        try {
+            if (sessionStorage.getItem('emcc.searchFocus')) {
+                sessionStorage.removeItem('emcc.searchFocus');
+                input.focus();
+                var len = input.value.length;
+                input.setSelectionRange(len, len);
+            }
+        } catch (e) {}
+    });
+})();
+/* เตือนก่อนออกจากหน้าเมื่อแก้ฟอร์มแล้วยังไม่บันทึก + เตือน Caps Lock ตอนพิมพ์รหัสผ่าน */
+(function() {
+    "use strict";
+    var dirty = false;
+    var forms = Array.prototype.filter.call(document.querySelectorAll('.main form[method="post"], .main form[method="POST"]'), function(f) {
+        // เฉพาะฟอร์มกรอกข้อมูลจริง (มีช่องที่ผู้ใช้แก้ได้) ไม่รวมฟอร์มปุ่มลบ/สลับสถานะ
+        return f.querySelector('input:not([type="hidden"]):not([type="submit"]), textarea, select');
+    });
+    forms.forEach(function(form) {
+        var mark = function(e) {
+            if (e && e.target && e.target.closest('.table-search')) {
+                return;
+            }
+            dirty = true;
+        };
+        form.addEventListener('input', mark);
+        form.addEventListener('change', mark);
+        // ส่งฟอร์มได้จริง (ผ่านการตรวจ) จึงไม่ต้องเตือน
+        form.addEventListener('submit', function(e) { if (!e.defaultPrevented) { dirty = false; } });
+    });
+    // Quill (เนื้อหาข่าว) ไม่ยิง input ของฟอร์ม — ฟังจาก editor
+    window.addEventListener('load', function() {
+        Array.prototype.forEach.call(document.querySelectorAll('textarea[data-rich]'), function(area) {
+            if (area._quill) {
+                area._quill.on('text-change', function(delta, old, source) { if (source === 'user') { dirty = true; } });
+            }
+        });
+    });
+    window.addEventListener('beforeunload', function(e) {
+        if (!dirty) {
+            return;
+        }
+        e.preventDefault();
+        e.returnValue = '';
+    });
+
+    // Caps Lock
+    Array.prototype.forEach.call(document.querySelectorAll('input[type="password"]'), function(input) {
+        var hint = document.createElement('p');
+        hint.className = 'caps-hint';
+        hint.hidden = true;
+        hint.setAttribute('role', 'status');
+        hint.textContent = '⇪ Caps Lock เปิดอยู่ — รหัสผ่านแยกตัวพิมพ์เล็ก/ใหญ่';
+        var wrap = input.closest('.input-group') || input;
+        wrap.insertAdjacentElement('afterend', hint);
+        var check = function(e) {
+            if (e.getModifierState) {
+                hint.hidden = !e.getModifierState('CapsLock');
+            }
+        };
+        input.addEventListener('keydown', check);
+        input.addEventListener('keyup', check);
+        input.addEventListener('blur', function() { hint.hidden = true; });
+    });
+})();
+/* หน้าเข้าสู่ระบบ: พิมพ์ป้ายทีละตัว + สลับคำวน */
+(function() {
+    "use strict";
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var type = document.querySelector('.auth-type[data-type]');
+    if (type && !reduce) {
+        var text = type.getAttribute('data-type');
+        type.textContent = '';
+        type.classList.add('is-typing');
+        Array.prototype.forEach.call(text, function(ch, i) {
+            var s = document.createElement('span');
+            s.className = 'ch';
+            s.textContent = ch;
+            s.style.animationDelay = (0.15 + i * 0.035) + 's';
+            type.appendChild(s);
+        });
+        setTimeout(function() { type.classList.remove('is-typing'); }, (0.15 + text.length * 0.035) * 1000 + 1200);
+    }
+    var box = document.querySelector('[data-rotate]');
+    if (!box || reduce) {
+        return;
+    }
+    var words = box.children;
+    var i = 0;
+    // ความกว้างพอดีคำที่ยาวที่สุด ไม่ให้ข้อความรอบ ๆ กระตุก
+    setInterval(function() {
+        var cur = words[i];
+        cur.classList.remove('is-on');
+        cur.classList.add('is-out');
+        i = (i + 1) % words.length;
+        var next = words[i];
+        next.classList.remove('is-out');
+        void next.offsetWidth;
+        next.classList.add('is-on');
+        setTimeout(function() { cur.classList.remove('is-out'); }, 600);
+    }, 2800);
+})();

@@ -28,7 +28,8 @@ abstract class CategoryModel extends BaseModel
             $row['sort_order'] = (int) ($max['sort_order'] ?? 0) + 1;
         }
 
-        if (array_key_exists('name_th', $row) || array_key_exists('name_en', $row) || array_key_exists('slug', $row)) {
+        // ชื่อใน URL สร้างอัตโนมัติตอนเพิ่มหมวด (จากชื่ออังกฤษ หรือไทย) และคงเดิมเมื่อแก้ชื่อ เพื่อไม่ให้ลิงก์หมวดเปลี่ยน
+        if ($id === [] || array_key_exists('slug', $row)) {
             $current = $id !== [] ? ($this->db->table($this->table)->where('id', $id[0])->get()->getRowArray() ?? []) : [];
             $source  = $row['slug'] ?? null;
             $source  = $source ?: ($row['name_en'] ?? $current['name_en'] ?? null) ?: ($row['name_th'] ?? $current['name_th'] ?? '');
