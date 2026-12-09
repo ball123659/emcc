@@ -2,12 +2,22 @@
 
 namespace App\HTTP;
 
+use App\Filters\Csrf;
 use CodeIgniter\HTTP\RedirectResponse as BaseRedirectResponse;
 
 class RedirectResponse extends BaseRedirectResponse
 {
 
     public const SENSITIVE = ['password', 'password_confirmation', 'current_password', 'current_password_pw', 'new_password', '_token'];
+
+    /**
+     * ย้อนกลับได้เฉพาะหน้าหลังบ้าน — redirect()->back() ของ CodeIgniter ใช้ "หน้าล่าสุดที่เปิด" ใน session
+     * ซึ่งอาจเป็นหน้าบ้านในอีกแท็บ (ดูตัวอย่างข่าว) ทำให้ข้อความ error และข้อมูลที่กรอกไปโผล่ผิดหน้า
+     */
+    public function back(?int $code = null, string $method = 'auto')
+    {
+        return $this->redirect(site_url(Csrf::safeBackPath(service('request'))), $method, $code);
+    }
 
     public function withInput()
     {

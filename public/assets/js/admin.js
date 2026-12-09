@@ -555,7 +555,7 @@
         var input = zone.querySelector("input[type=file]");
         var img = zone.querySelector(".dropzone-preview img");
         var name = zone.querySelector(".dropzone-name");
-        var initialSrc = img ? img.getAttribute("src") : "";
+        var initialSrc = img && !img.hidden ? img.getAttribute("src") : "";
         var maxKb = parseInt(zone.getAttribute("data-max-kb") || "0", 10);
         var isImage = zone.getAttribute("data-kind") === "image";
         function reset() {

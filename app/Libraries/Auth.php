@@ -363,7 +363,7 @@ class Auth
     {
         $minutes = max(1, (int) ceil(($until - time()) / 60));
 
-        return 'บัญชีนี้ถูกล็อกชั่วคราวเพราะใส่รหัสผ่านผิดเกิน ' . config(Emcc::class)->loginMaxAttempts
+        return 'บัญชีนี้ถูกล็อกชั่วคราวเพราะใส่รหัสผ่านผิดครบ ' . config(Emcc::class)->loginMaxAttempts
             . " ครั้ง กรุณาลองใหม่อีก {$minutes} นาที หรือติดต่อผู้ดูแลระบบให้รีเซ็ตรหัสผ่าน";
     }
 

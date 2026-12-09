@@ -30,6 +30,32 @@ final class DownloadTest extends TestCase
         return $path;
     }
 
+    /** ไฟล์ Office รุ่นเก่า (OLE) ขั้นต่ำ — ใส่ storage _VBA_PROJECT ได้ถ้าต้องการให้มี macro */
+    private function oleFile(bool $macro): string
+    {
+        $header = "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1" . str_repeat("\0", 16) . "\x3E\0\x03\0\xFE\xFF\x09\0\x06\0" . str_repeat("\0", 10)
+            . "\x01\0\0\0" . str_repeat("\0", 8) . "\0\x10\0\0" . str_repeat("\0", 8) . "\xFE\xFF\xFF\xFF" . str_repeat("\0", 4) . "\xFE\xFF\xFF\xFF\0\0\0\0";
+        $body = str_repeat("\0", 512) . mb_convert_encoding($macro ? '_VBA_PROJECT_CUR' : 'Workbook', 'UTF-16LE', 'UTF-8');
+        $path = sys_get_temp_dir() . '/emcc-' . bin2hex(random_bytes(4)) . '.xls';
+        file_put_contents($path, str_pad($header, 512, "\xFF") . $body);
+
+        return $path;
+    }
+
+    public function testLegacyOfficeMacroRejected(): void
+    {
+        $admin = $this->admin();
+
+        $this->upload('file', $this->oleFile(true), 'macro.xls');
+        $this->actingAs($admin)->post('backend/downloads', $this->form());
+        $this->assertStringContainsString('macro', session('errors')['file'] ?? '');
+        $this->assertNull((new DownloadModel())->first());
+
+        $this->upload('file', $this->oleFile(false), 'plain.xls');
+        $this->actingAs($admin)->post('backend/downloads', $this->form());
+        $this->assertSame('xls', (new DownloadModel())->first()['file_extension'] ?? null, json_encode(session('errors')));
+    }
+
     public function testUploadAndOverwriteKeepsSameLink(): void
     {
         $admin = $this->admin();

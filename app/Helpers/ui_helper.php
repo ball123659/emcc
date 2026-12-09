@@ -4,6 +4,9 @@
 use App\Libraries\Storage;
 use Config\Emcc;
 
+/** รูปโปร่งใส 1px — ใช้เป็น src ของรูปตัวอย่างที่ยังไม่มีรูป */
+defined('BLANK_IMAGE') || define('BLANK_IMAGE', 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==');
+
 if (! function_exists('icon')) {
     function icon(string $name, string $class = 'icon'): string
     {
@@ -343,7 +346,8 @@ if (! function_exists('image_field')) {
             ]) . '>'
             . '<div class="dropzone-empty">' . icon('arrow-up-tray', 'icon dz-icon') . '<span>ลากรูปมาวางที่นี่ หรือ <u>คลิกเพื่อเลือกไฟล์</u></span></div>'
             . '<div class="dropzone-preview">'
-            . '<img alt=""' . ($current ? ' src="' . esc((string) $current, 'attr') . '"' : ' hidden') . '>'
+            // ยังไม่มีรูป: ใส่ src เป็นรูปโปร่งใส 1px (img ต้องมี src ตามมาตรฐาน HTML และกันเบราว์เซอร์ยิง request ไปหน้าปัจจุบัน)
+            . '<img alt="" src="' . ($current ? esc((string) $current, 'attr') : BLANK_IMAGE) . '"' . ($current ? '' : ' hidden') . '>'
             . '<div class="dropzone-meta"><span class="dropzone-name">' . ($current ? 'รูปปัจจุบัน' : '') . '</span>'
             . '<button type="button" class="link-btn" data-dropzone-change>เปลี่ยนรูป</button></div>'
             . '</div></div>';

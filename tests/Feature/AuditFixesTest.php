@@ -26,6 +26,34 @@ final class AuditFixesTest extends TestCase
         $this->assertSame(['a' => ['b' => 1]], RedirectResponse::strip(['password' => 'x', '_token' => 't', 'a' => ['b' => 1, 'current_password' => 'y']]));
     }
 
+    public function testBackRedirectStaysInBackendEvenAfterViewingSiteInAnotherTab(): void
+    {
+        $admin = $this->admin();
+        $front = site_url('news/some-news');
+        $login = ['auth_user_id' => (int) $admin['id'], 'auth_hash' => \App\Libraries\Auth::passwordFingerprint($admin)];
+
+        // ฟอร์มกรอกไม่ครบ + เพิ่งเปิดหน้าบ้านในอีกแท็บ (หน้าล่าสุดใน session เป็นหน้าบ้าน) → ต้องกลับมาที่ฟอร์มเดิม
+        $result = $this->withSession(['_ci_previous_url' => $front] + $login)
+            ->withHeaders(['Referer' => site_url('backend/news/create')])
+            ->post('backend/news', ['title_th' => '', 'status' => 'draft']);
+        $result->assertRedirectTo(site_url('backend/news/create'));
+
+        // ไม่มี Referer: ใช้หน้าล่าสุดเฉพาะถ้าเป็นหน้าหลังบ้าน ไม่งั้นกลับแดชบอร์ด
+        $result = $this->withHeaders([])->withSession(['_ci_previous_url' => $front] + $login)->post('backend/news', ['title_th' => '']);
+        $result->assertRedirectTo(site_url('backend'));
+
+        $result = $this->withSession(['_ci_previous_url' => site_url('backend/news/create')] + $login)->post('backend/news', ['title_th' => '']);
+        $result->assertRedirectTo(site_url('backend/news/create'));
+    }
+
+    public function testRichTextDropsLinksWhoseHrefWasRemoved(): void
+    {
+        $this->assertSame(
+            '<p>a bad <a href="https://example.com" rel="noopener noreferrer">ok</a></p>',
+            \App\Libraries\HtmlSanitizer::clean('<p>a <a href="javascript:alert(1)">bad</a> <a href="https://example.com">ok</a></p>'),
+        );
+    }
+
     public function testMigrationsCanRunAgainOnExistingTables(): void
     {
         foreach (glob(APPPATH . 'Database/Migrations/*.php') as $file) {
