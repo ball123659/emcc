@@ -85,7 +85,7 @@ class CheckEnvironment extends BaseCommand
         } elseif ($driver === 'none') {
             CLI::write('  ! emcc.virusScanner = none — ไม่สแกนไวรัส (ใช้ได้เฉพาะเครื่องพัฒนา โปรดักชันจะไม่รับไฟล์)', 'yellow');
         } else {
-            $binary = $driver === 'clamav' ? $config->clamavBinary : $config->defenderBinary;
+            $binary = $driver === 'clamav' ? $config->clamavBinary : \App\Libraries\VirusScan\DefenderScanner::binary();
             $found  = $driver === 'clamav' ? $this->commandExists($binary) : is_file($binary);
             $this->check("โปรแกรมสแกนไวรัส ({$driver}: {$binary})", $found, 'ตรวจ path ใน .env (emcc.defenderBinary / emcc.clamavBinary)');
         }
