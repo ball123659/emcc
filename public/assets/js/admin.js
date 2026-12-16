@@ -127,6 +127,14 @@
             root.classList.remove("sidebar-open");
         });
     });
+    // มือถือ: กด Esc ปิดเมนูข้าง (เหมือนเมนูหน้าบ้าน) ยกเว้นตอนมี modal เปิดอยู่ ให้ Esc ปิด modal ก่อน
+    document.addEventListener("keydown", function(e) {
+        if (e.key !== "Escape" || !root.classList.contains("sidebar-open")) return;
+        if (document.querySelector(".modal:not([hidden]), [data-confirm-modal]:not([hidden])")) return;
+        root.classList.remove("sidebar-open");
+        var toggle = $("[data-sidebar-toggle]");
+        if (toggle) toggle.focus();
+    });
     var collapsedGroups = (store.get("emcc.navGroups") || "").split(",").filter(Boolean);
     $$("[data-nav-group]").forEach(function(group) {
         var key = group.querySelector(".nav-group-label span");

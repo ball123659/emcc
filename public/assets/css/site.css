@@ -239,7 +239,7 @@ img { max-width: 100%; display: block; }
 }
 .slideshow:hover .slide-arrow { opacity: 1; }
 .slide-arrow:hover { background: rgba(30, 15, 46, .5); transform: scale(1.06); }
-.slide-dots { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 3; }
+.slide-dots { position: absolute; bottom: 66px; /* เหนือการ์ดเมนูลัดที่ทับขอบล่าง 46px */ left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 3; }
 .slide-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .6); border: none; cursor: pointer; transition: all .35s; padding: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
 .slide-dot.active { background: #fff; width: 32px; border-radius: 999px; }
 .slide-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .2); z-index: 3; }
@@ -906,6 +906,7 @@ html.dark .contact-map { filter: brightness(.88) saturate(.9); }
 }
 @media (max-width: 720px) {
   .quick-section { margin-top: -26px; }
+  .slide-dots { bottom: 44px; }
   .quick-grid { gap: 10px; }
   .quick-card { padding: 14px; gap: 10px; flex-direction: column; align-items: flex-start; }
   .quick-icon { width: 42px; height: 42px; font-size: 20px; }
