@@ -34,3 +34,6 @@ Thumbs.db
 
 # ภาพหน้าจอจากการทดสอบในเครื่อง
 /shots/
+
+# โปรไฟล์ Chrome ชั่วคราวจากการทดสอบ/ถ่ายภาพอัตโนมัติ (มี cookies/login data ห้าม commit)
+.chrome-prof*/
