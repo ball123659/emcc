@@ -18,6 +18,7 @@ $to   = min($pager['total'], $pager['page'] * $pager['perPage']);
             <option value="<?= $n ?>"<?= $n === $pager['perPage'] ? ' selected' : '' ?>><?= $n ?></option>
             <?php endforeach ?>
         </select>
+        <button type="submit" class="sr-only">แสดง</button>
     </form>
     <?php if ($pager['pages'] > 1): ?>
     <nav class="pagination" aria-label="เลขหน้า">

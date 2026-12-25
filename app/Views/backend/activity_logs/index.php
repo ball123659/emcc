@@ -6,7 +6,7 @@ $base = site_url('backend/activity-logs');
 <?= $this->extend('layouts/backend') ?>
 <?= $this->section('content') ?>
 <div class="card table-card">
-    <form method="get" action="<?= esc($base, 'attr') ?>" class="table-toolbar" role="search">
+    <form method="get" action="<?= esc($base, 'attr') ?>" class="table-toolbar" role="search"><button type="submit" class="sr-only">ค้นหา</button>
         <?php if (isset($query['per_page'])): ?><input type="hidden" name="per_page" value="<?= esc($query['per_page'], 'attr') ?>"><?php endif ?>
         <div class="filters">
             <select name="action" class="input select" data-autosubmit aria-label="การกระทำ">
@@ -31,7 +31,7 @@ $base = site_url('backend/activity-logs');
     <?php else: ?>
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th><a href="<?= esc(list_url($base, $query, ['dir' => $dir === 'desc' ? 'asc' : 'desc']), 'attr') ?>">วันเวลา <?= icon($dir === 'desc' ? 'chevron-down' : 'chevron-up') ?></a></th><th>ผู้ใช้</th><th>การกระทำ</th><th>ข้อมูล</th><th>รายละเอียด</th><th></th></tr></thead>
+            <thead><tr><th scope="col"><a href="<?= esc(list_url($base, $query, ['dir' => $dir === 'desc' ? 'asc' : 'desc']), 'attr') ?>">วันเวลา <?= icon($dir === 'desc' ? 'chevron-down' : 'chevron-up') ?></a></th><th scope="col">ผู้ใช้</th><th scope="col">การกระทำ</th><th scope="col">ข้อมูล</th><th scope="col">รายละเอียด</th><th scope="col"></th></tr></thead>
             <tbody>
             <?php foreach ($pager['rows'] as $log): ?>
                 <tr>

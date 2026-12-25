@@ -46,22 +46,44 @@ class Csrf extends BaseCsrf
         return null;
     }
 
+    /**
+     * path หลังบ้านที่ปลอดภัยสำหรับย้อนกลับ: ดูจาก Referer ก่อน แล้วค่อยใช้หน้าล่าสุดใน session
+     * (กันเด้งไปหน้าบ้าน/เว็บอื่น เช่นเปิดดูตัวอย่างข่าวในอีกแท็บแล้วกลับมากดบันทึก)
+     */
     public static function safeBackPath(RequestInterface $request): string
     {
-        $referer = (string) $request->getServer('HTTP_REFERER');
-        $base    = rtrim(base_url(), '/');
+        $candidates = [$request->getHeaderLine('Referer') ?: (string) $request->getServer('HTTP_REFERER')];
 
-        if ($referer !== '' && str_starts_with($referer, $base . '/')) {
-            $path = trim((string) parse_url($referer, PHP_URL_PATH), '/');
-            $basePath = trim((string) parse_url($base, PHP_URL_PATH), '/');
-            $path = $basePath !== '' && str_starts_with($path, $basePath) ? trim(substr($path, strlen($basePath)), '/') : $path;
-            $query = (string) parse_url($referer, PHP_URL_QUERY);
+        if (isset($_SESSION['_ci_previous_url']) && is_string($_SESSION['_ci_previous_url'])) {
+            $candidates[] = $_SESSION['_ci_previous_url'];
+        }
 
-            if (preg_match('~^backend(/[A-Za-z0-9/_\-]*)?$~', $path)) {
-                return $path . ($query !== '' && preg_match('/^[A-Za-z0-9=&_\-%.]+$/', $query) ? '?' . $query : '');
+        foreach ($candidates as $url) {
+            if (($path = self::backendPath($url)) !== null) {
+                return $path;
             }
         }
 
         return 'backend';
+    }
+
+    private static function backendPath(string $url): ?string
+    {
+        $base = rtrim(base_url(), '/');
+
+        if ($url === '' || ! str_starts_with($url, $base . '/')) {
+            return null;
+        }
+
+        $path     = trim((string) parse_url($url, PHP_URL_PATH), '/');
+        $basePath = trim((string) parse_url($base, PHP_URL_PATH), '/');
+        $path     = $basePath !== '' && str_starts_with($path, $basePath) ? trim(substr($path, strlen($basePath)), '/') : $path;
+        $query    = (string) parse_url($url, PHP_URL_QUERY);
+
+        if (! preg_match('~^backend(/[A-Za-z0-9/_\-]*)?$~', $path)) {
+            return null;
+        }
+
+        return $path . ($query !== '' && preg_match('/^[A-Za-z0-9=&_\-%.]+$/', $query) ? '?' . $query : '');
     }
 }

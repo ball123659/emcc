@@ -106,6 +106,8 @@ class DocumentStorer
 
         if (in_array($extension, ['docx', 'xlsx', 'pptx'], true)) {
             $this->assertOfficeWithoutMacro($path);
+        } elseif (in_array($extension, ['doc', 'xls', 'ppt'], true)) {
+            $this->assertLegacyOfficeWithoutMacro($path);
         }
 
         if ($this->scanner instanceof NullScanner && NullScanner::blocksUploads()) {
@@ -134,6 +136,36 @@ class DocumentStorer
             hash: hash_file('sha256', $path),
             scanStatus: $scan,
         );
+    }
+
+    /**
+     * ไฟล์ Office รุ่นเก่า (.doc .xls .ppt แบบ OLE) — macro อยู่ใน storage ชื่อ _VBA_PROJECT
+     * ชื่อ storage ในไฟล์ OLE เก็บเป็น UTF-16LE จึงค้นหาแบบนั้น (อ่านทีละก้อน ไม่โหลดทั้งไฟล์)
+     */
+    private function assertLegacyOfficeWithoutMacro(string $path): void
+    {
+        $needle = mb_convert_encoding('_VBA_PROJECT', 'UTF-16LE', 'UTF-8');
+        $handle = fopen($path, 'rb');
+
+        if ($handle === false) {
+            throw new UploadRejected('อ่านไฟล์ที่อัปโหลดไม่ได้ กรุณาอัปโหลดใหม่อีกครั้ง');
+        }
+
+        try {
+            $tail = '';
+
+            while (! feof($handle)) {
+                $chunk = $tail . (string) fread($handle, 1024 * 1024);
+
+                if (stripos($chunk, $needle) !== false) {
+                    throw new UploadRejected('ไฟล์นี้มี macro ระบบไม่รับเพื่อความปลอดภัย กรุณาบันทึกเป็นไฟล์ปกติ (.docx .xlsx .pptx) ที่ไม่มี macro');
+                }
+
+                $tail = substr($chunk, -strlen($needle));
+            }
+        } finally {
+            fclose($handle);
+        }
     }
 
     private function assertOfficeWithoutMacro(string $path): void

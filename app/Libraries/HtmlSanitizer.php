@@ -19,7 +19,10 @@ class HtmlSanitizer
             return '';
         }
 
-        return self::sanitizer()->sanitize($html);
+        $clean = self::sanitizer()->sanitize($html);
+
+        // ลิงก์ที่ถูกตัด href ทิ้ง (เช่น javascript:) เหลือแต่ข้อความ ไม่ทิ้ง <a> เปล่าไว้ในเนื้อหา
+        return (string) preg_replace('~<a\b(?![^>]*\shref=)[^>]*>(.*?)</a>~is', '$1', $clean);
     }
 
     public static function isBlank(?string $html): bool

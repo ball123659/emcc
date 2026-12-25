@@ -15,7 +15,7 @@ $base = site_url('backend/users');
 
 <?= $this->section('content') ?>
 <div class="card table-card">
-    <form method="get" action="<?= esc($base, 'attr') ?>" class="table-toolbar" role="search">
+    <form method="get" action="<?= esc($base, 'attr') ?>" class="table-toolbar" role="search"><button type="submit" class="sr-only">ค้นหา</button>
         <?php foreach (['tab', 'per_page', 'sort', 'dir'] as $k): if (isset($query[$k])): ?><input type="hidden" name="<?= $k ?>" value="<?= esc($query[$k], 'attr') ?>"><?php endif; endforeach ?>
         <div class="filters">
             <select name="role" class="input select" data-autosubmit aria-label="บทบาท">
@@ -37,7 +37,7 @@ $base = site_url('backend/users');
     <?php else: ?>
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th></th><th>ผู้ใช้งาน</th><th>ตำแหน่ง</th><th>บทบาท</th><th>เปิดใช้งาน</th><th>สถานะบัญชี</th><th><?= sort_link('เข้าสู่ระบบล่าสุด', 'last_login_at', $base, $query, $sort, $dir) ?></th><th></th></tr></thead>
+            <thead><tr><th scope="col"></th><th scope="col">ผู้ใช้งาน</th><th scope="col">ตำแหน่ง</th><th scope="col">บทบาท</th><th scope="col">เปิดใช้งาน</th><th scope="col">สถานะบัญชี</th><th scope="col"><?= sort_link('เข้าสู่ระบบล่าสุด', 'last_login_at', $base, $query, $sort, $dir) ?></th><th scope="col"></th></tr></thead>
             <tbody>
             <?php foreach ($pager['rows'] as $u):
                 $trashed = ! empty($u['deleted_at']);

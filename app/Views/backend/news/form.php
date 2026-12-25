@@ -80,7 +80,7 @@ $status = (string) field_value('status', $n['status'] ?? 'draft');
                         <div class="repeater-item" data-repeater-item>
                             <span class="handle" title="ลากเพื่อเรียงลำดับ"><?= icon('bars-3') ?></span>
                             <div class="repeater-head" style="align-items:flex-start">
-                                <img data-preview alt="" hidden>
+                                <img data-preview alt="" src="<?= BLANK_IMAGE ?>" hidden>
                                 <div class="repeater-fields" style="flex:1">
                                     <div class="field span-full"><label class="field-label">รูป <span class="muted" data-file-name></span></label>
                                         <input type="file" name="gallery_new[__INDEX__]" accept="image/jpeg,image/png,image/webp" required class="input"><p class="field-error" hidden></p></div>

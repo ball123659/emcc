@@ -36,7 +36,7 @@ $flatten = static function (array $data, string $prefix = '') use (&$flatten): a
     <div>
         <h3 class="card-title" style="margin-bottom:.5rem"><?= $label ?></h3>
         <table class="kv-table"><tbody>
-            <?php foreach ($flatten((array) $changes[$key]) as $k => $v): ?><tr><th><?= esc($k) ?></th><td><?= esc($v) ?></td></tr><?php endforeach ?>
+            <?php foreach ($flatten((array) $changes[$key]) as $k => $v): ?><tr><th scope="row"><?= esc($k) ?></th><td><?= esc($v) ?></td></tr><?php endforeach ?>
         </tbody></table>
     </div>
     <?php endforeach ?>

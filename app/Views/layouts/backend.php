@@ -69,7 +69,7 @@ $initial     = mb_substr(trim((string) ($user['first_name'] ?? '')) ?: (string) 
 
 <div class="shell">
     <aside class="sidebar" aria-label="เมนูหลัก">
-        <nav class="sidebar-nav">
+        <nav class="sidebar-nav" aria-label="เมนูหลังบ้าน">
             <?php foreach (backend_nav() as $i => $group): ?>
             <div class="nav-group<?= $group['label'] ? ' has-label' : '' ?>" data-nav-group="<?= $i ?>">
                 <?php if ($group['label']): ?>

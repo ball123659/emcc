@@ -15,7 +15,7 @@ $base = site_url('backend/downloads');
 
 <?= $this->section('content') ?>
 <div class="card table-card"<?= $reorder ? ' data-reorder="' . esc(site_url('backend/downloads/reorder'), 'attr') . '"' : '' ?>>
-    <form method="get" action="<?= esc($base, 'attr') ?>" class="table-toolbar" role="search">
+    <form method="get" action="<?= esc($base, 'attr') ?>" class="table-toolbar" role="search"><button type="submit" class="sr-only">ค้นหา</button>
         <?php if ($reorder): ?>
         <button type="button" class="icon-btn" data-reorder-toggle aria-pressed="false" title="ลากเพื่อจัดลำดับ" aria-label="จัดลำดับ"><?= icon('arrows-up-down') ?></button>
         <?php endif ?>
@@ -48,10 +48,10 @@ $base = site_url('backend/downloads');
         <table class="table">
             <thead>
                 <tr>
-                    <?php if ($reorder): ?><th class="handle" hidden></th><?php endif ?>
-                    <th>ชื่อ</th><th>ประเภท</th><th>สแกนไวรัส</th>
-                    <th><?= sort_link('ดาวน์โหลด', 'download_count', $base, $query, $sort, $dir) ?></th>
-                    <th><?= $tab === 'trashed' ? 'ลบเมื่อ' : 'เปิดแสดง' ?></th><th></th>
+                    <?php if ($reorder): ?><th scope="col" class="handle" hidden></th><?php endif ?>
+                    <th scope="col">ชื่อ</th><th scope="col">ประเภท</th><th scope="col">สแกนไวรัส</th>
+                    <th scope="col"><?= sort_link('ดาวน์โหลด', 'download_count', $base, $query, $sort, $dir) ?></th>
+                    <th scope="col"><?= $tab === 'trashed' ? 'ลบเมื่อ' : 'เปิดแสดง' ?></th><th scope="col"></th>
                 </tr>
             </thead>
             <tbody<?= $reorder ? ' data-sortable' : '' ?>>
