@@ -503,7 +503,23 @@
         if (label) label.textContent = text;
       }
     }
+    function syncMap() {
+      var frame = document.querySelector('.map-frame');
+      if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: 'emcc-theme', dark: root.classList.contains('dark'), pref: pref() }, location.origin);
+
+    }
+    new MutationObserver(syncMap).observe(root, { attributes: true, attributeFilter: ['class', 'data-theme-pref'] });
+    var frame = document.querySelector('.map-frame');
+    if (frame) frame.addEventListener('load', syncMap);
+    window.addEventListener('message', function (event) {
+      if (event.origin !== location.origin || !frame || event.source !== frame.contentWindow || !event.data || event.data.type !== 'emcc-set-theme') return;
+      var next = event.data.pref;
+      if (['light', 'dark', 'system'].indexOf(next) === -1) return;
+      try { if (prefsAllowed()) localStorage.setItem('emcc.site.theme', next); } catch (e) { /* session only */ }
+      apply(next);
+    });
     apply(pref());
+    syncMap();
     if (btn) {
       btn.addEventListener('click', function () {
         // จาก "ตามเครื่อง" → สลับไปโหมดตรงข้ามกับที่เห็นอยู่ จะได้เห็นผลทันที

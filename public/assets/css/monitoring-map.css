@@ -1,0 +1,567 @@
+/* แผนที่สถานีตรวจวัด — ใช้ตัวแปรสีจาก site.css (มีค่าสำรองสำหรับหน้าทดสอบ) */
+section.map-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 20px 0 0;
+}
+.map-section-head { width: 100%; padding: 0 24px; }
+section.map-section .section-title { margin-bottom: 14px; justify-content: flex-start; text-align: left; }
+section.map-section .section-title p { max-width: none; }
+
+.monitor {
+  --m-surface: var(--surface, #fff);
+  --m-text: var(--text, #1b2533);
+  --m-muted: var(--muted, #5d6b7e);
+  --m-line: var(--line, #e4e8ef);
+  --m-soft: var(--bg, #f6f7fb);
+  --m-accent: var(--purple, #704a9f);
+  --m-accent-soft: var(--purple-soft, #f0ebf8);
+  --m-glass: color-mix(in srgb, var(--m-surface) 88%, transparent);
+  --m-glass-border: color-mix(in srgb, var(--m-line) 75%, rgba(255, 255, 255, .45));
+  --m-shadow: 0 12px 32px rgba(15, 23, 42, .14), 0 2px 6px rgba(15, 23, 42, .06);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  color: var(--m-text);
+  background: transparent;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.normal { --marker: #22c55e; --marker-dark: #15803d; --marker-soft: #e8f8ee; }
+.warning { --marker: #eab308; --marker-dark: #a16207; --marker-soft: #fdf6dc; }
+.alert { --marker: #ef4444; --marker-dark: #b91c1c; --marker-soft: #fdeaea; }
+.offline { --marker: #9ca3af; --marker-dark: #4b5563; --marker-soft: #f1f2f4; }
+.unknown { --marker: #64748b; --marker-dark: #334155; --marker-soft: #eef1f5; }
+
+.monitor-ctrl-head { padding-bottom: 10px; border-bottom: 1px solid var(--m-line); }
+.monitor-ctrl-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.monitor-ctrl-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--m-text); letter-spacing: -.01em; }
+.monitor .monitor-ctrl-close {
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--m-muted); flex-shrink: 0;
+}
+.monitor .monitor-ctrl-close:hover { background: var(--m-soft); color: var(--m-text); }
+.monitor .monitor-ctrl-close svg { width: 18px; height: 18px; }
+.monitor-note { margin: 0; color: var(--m-muted); font-size: 12px; line-height: 1.5; }
+
+/* ปุ่มและฟอร์มพื้นฐาน */
+.monitor button, .monitor select, .monitor input {
+  font: inherit; color: var(--m-text); background: var(--m-surface);
+  border: 1px solid var(--m-line); border-radius: 11px; padding: 9px 12px;
+}
+.monitor button { cursor: pointer; transition: border-color .18s, background .18s, color .18s, box-shadow .18s, transform .18s; }
+.monitor button:hover { border-color: var(--m-accent); }
+.monitor button:focus-visible, .monitor select:focus-visible, .monitor input:focus-visible { outline: 3px solid color-mix(in srgb, var(--m-accent) 35%, transparent); outline-offset: 1px; }
+
+/* ปุ่มสรุปจำนวน */
+.monitor-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.monitor-summary button {
+  position: relative; text-align: left; font-size: 12.5px; color: var(--m-muted);
+  padding: 10px 11px 10px 14px; overflow: hidden;
+  background: color-mix(in srgb, var(--m-surface) 92%, var(--m-soft));
+  border-radius: 12px;
+}
+.monitor-summary button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, .07);
+}
+.monitor-summary button::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--marker, var(--m-accent)); }
+.monitor-summary [data-summary="normal"] { --marker: #22c55e; }
+.monitor-summary [data-summary="warning"] { --marker: #eab308; }
+.monitor-summary [data-summary="alert"] { --marker: #ef4444; }
+.monitor-summary [data-summary="offline"] { --marker: #9ca3af; }
+.monitor-summary [data-summary="unknown"] { --marker: #64748b; }
+.monitor-summary strong {
+  display: block; margin-top: 2px; font-size: 22px; font-weight: 700; line-height: 1.15;
+  color: var(--m-text); font-variant-numeric: tabular-nums;
+}
+.monitor-summary button[aria-pressed="true"] {
+  border-color: var(--marker, var(--m-accent));
+  background: color-mix(in srgb, var(--marker, var(--m-accent)) 12%, var(--m-surface));
+  box-shadow: 0 0 0 1px var(--marker, var(--m-accent)) inset, 0 6px 16px color-mix(in srgb, var(--marker, var(--m-accent)) 18%, transparent);
+}
+
+/* ตัวกรอง */
+.monitor-filters { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: end; }
+.monitor-filters label { display: grid; gap: 5px; font-size: 12.5px; font-weight: 500; color: var(--m-muted); min-width: 0; }
+.monitor-filters input, .monitor-filters select {
+  width: 100%; min-width: 0; font-size: 13.5px;
+  background: color-mix(in srgb, var(--m-soft) 55%, var(--m-surface));
+  transition: border-color .18s, background .18s, box-shadow .18s;
+}
+.monitor-filters input:focus, .monitor-filters select:focus {
+  border-color: var(--m-accent);
+  background: var(--m-surface);
+}
+.monitor-filters button[data-reset-filters] {
+  width: 100%; margin-top: 2px; font-size: 13px; font-weight: 600;
+  color: var(--m-accent); background: var(--m-accent-soft);
+  border-color: color-mix(in srgb, var(--m-accent) 20%, transparent);
+}
+.monitor-filters button[data-reset-filters]:hover {
+  background: var(--m-accent); color: #fff; border-color: var(--m-accent);
+}
+
+/* กรอบแผนที่เต็มความกว้างและเต็มความสูงที่เหลือของหน้าจอ */
+.monitor-map-wrap {
+  position: relative;
+  flex: 1;
+  background: #dfe3ea;
+  min-height: 560px;
+  overflow: hidden;
+  border-top: 1px solid var(--m-line);
+  border-bottom: 1px solid var(--m-line);
+}
+.monitor-map-wrap:fullscreen { height: 100vh; min-height: 100vh; border: 0; }
+#emcc-map { position: absolute; inset: 0; height: 100%; width: 100%; z-index: 0; font-family: inherit; }
+
+/* แถบเครื่องมือลอยมุมขวาบน */
+.monitor-actions {
+  position: absolute; top: 16px; right: 16px; z-index: 410;
+  display: inline-flex; align-items: center; gap: 4px; padding: 5px;
+  background: var(--m-glass);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--m-glass-border);
+  border-radius: 14px;
+  box-shadow: var(--m-shadow);
+  transition: transform .25s cubic-bezier(.4, 0, .2, 1);
+}
+.monitor .monitor-actions button {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; border-radius: 10px; padding: 8px 12px;
+  background: transparent; color: var(--m-text);
+  font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap;
+}
+.monitor .monitor-actions button svg { width: 15px; height: 15px; flex-shrink: 0; opacity: .82; }
+.monitor .monitor-actions button:hover {
+  background: var(--m-accent-soft); color: var(--m-accent);
+}
+.monitor .monitor-actions button:hover svg { opacity: 1; }
+
+/* แถบสถานะ + สัญลักษณ์ลอยด้านล่างซ้าย */
+.monitor-dock {
+  position: absolute; bottom: 16px; left: 16px; z-index: 410;
+  max-width: calc(100% - 260px);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px;
+  padding: 10px 16px;
+  background: var(--m-glass);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--m-glass-border);
+  border-radius: 14px;
+  box-shadow: var(--m-shadow);
+  transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+}
+.monitor-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12.5px; font-weight: 500; color: var(--m-text); padding: 0; }
+.monitor-legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.monitor-legend span::before {
+  content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--marker);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--marker) 22%, transparent);
+}
+.monitor-toolbar {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--m-line);
+  font-size: 12.5px; color: var(--m-muted);
+}
+.monitor-live-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, .22);
+  animation: mp-live 2.2s ease-in-out infinite;
+}
+@keyframes mp-live { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.85); } }
+
+/* หมุด */
+/* หมุด: ห้ามใส่ position/transform ที่ตัว .leaflet-marker-icon (Leaflet ใช้ transform วางตำแหน่ง) — ใส่เอฟเฟกต์ที่ลูกด้านในแทน */
+.mp-marker { background: none; border: 0; }
+.mp-pin { position: relative; display: grid; place-items: center; width: 100%; height: 100%; box-sizing: border-box; background: var(--marker); border: 3px solid #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0, 0, 0, .32); transition: transform .15s, box-shadow .15s; }
+.mp-pin svg { width: 16px; height: 16px; fill: #fff; }
+.mp-marker:hover .mp-pin { transform: scale(1.14); }
+.mp-marker.is-active { z-index: 1000 !important; }
+.mp-marker.is-active .mp-pin { transform: scale(1.3); box-shadow: 0 0 0 4px color-mix(in srgb, var(--marker) 45%, transparent), 0 4px 12px rgba(0, 0, 0, .4); }
+.mp-marker.alert .mp-pin::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--marker); animation: mp-pulse 1.8s ease-out infinite; pointer-events: none; }
+@keyframes mp-pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(2); opacity: 0; } }
+
+/* กลุ่มสถานี: วงโดนัทสัดส่วนสถานะ + จำนวนตรงกลาง */
+.mp-cluster { background: none; border: 0; cursor: pointer; }
+.mp-cluster-in { position: relative; display: grid; place-items: center; width: 100%; height: 100%; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .28)); transition: transform .15s; }
+.mp-cluster:hover .mp-cluster-in { transform: scale(1.08); }
+.monitor .mp-cluster-in svg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; } /* leaflet.css ตั้ง svg ในแผนที่เป็น z-index:200 */
+.mp-cluster-bg { fill: #fff; }
+.mp-cluster-in circle:not(.mp-cluster-bg) { fill: none; stroke: var(--marker); stroke-width: 7; }
+.mp-cluster-in span { position: relative; z-index: 1; display: grid; place-items: center; width: 64%; height: 64%; border-radius: 50%; background: #fff; color: #1f2937; font-weight: 700; font-size: 14px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mp-cluster.alert .mp-cluster-in span { color: #b91c1c; }
+.mp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mp-cluster.alert .mp-cluster-in::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid #ef4444; animation: mp-pulse 1.8s ease-out infinite; pointer-events: none; }
+
+/* การ์ดรายละเอียดสถานี (EMCC Telemetry Design) */
+/* modal กลางกรอบแผนที่ + ฉากหลังมืด (คลิกฉากหลัง = คลิกแผนที่ = ปิด) */
+.monitor.has-panel .monitor-map-wrap::after {
+  content: '';
+  position: absolute; inset: 0; z-index: 490;
+  background: rgba(15, 23, 42, .32);
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  pointer-events: none;
+}
+.mp-panel {
+  position: absolute; top: 50%; left: 50%; z-index: 500;
+  transform: translate(-50%, -50%);
+  width: 720px; max-width: calc(100% - 48px); max-height: calc(100% - 48px);
+  display: flex; flex-direction: column;
+  background: var(--m-surface);
+  color: var(--m-text);
+  border: 1px solid var(--m-glass-border);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .24), 0 4px 14px rgba(15, 23, 42, .08);
+  overflow: hidden;
+  animation: mp-in .22s cubic-bezier(.22, 1, .36, 1);
+}
+.mp-panel[hidden] { display: none; }
+@keyframes mp-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ส่วนหัวแบบ Telemetry Hero */
+.mp-hero {
+  position: relative;
+  padding: 18px 18px 16px;
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--marker) 16%, transparent) 0%, transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--marker-soft) 55%, var(--m-surface)) 0%, var(--m-surface) 100%);
+  border-bottom: 1px solid var(--m-line);
+}
+.mp-hero::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 4px;
+  background: linear-gradient(90deg, var(--marker), var(--m-accent));
+}
+.mp-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.mp-hero-sub { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--m-muted); }
+.mp-status-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 12px; }
+.mp-status-time { font-size: 13.5px; color: var(--m-muted); font-variant-numeric: tabular-nums; }
+.mp-status-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--marker-soft); color: var(--marker-dark);
+  border: 1px solid color-mix(in srgb, var(--marker) 28%, transparent);
+  font-size: 12px; font-weight: 700; line-height: 1.2;
+}
+.mp-status-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--marker);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--marker) 26%, transparent);
+}
+.mp-type-badge {
+  display: inline-flex; align-items: center;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--m-accent-soft); color: var(--m-accent);
+  font-size: 11.5px; font-weight: 600; letter-spacing: .02em; line-height: 1.2;
+}
+.monitor .mp-close {
+  display: grid; place-items: center; width: 38px; height: 38px; padding: 0; flex-shrink: 0;
+  border: 1px solid var(--m-line); border-radius: 50%;
+  background: color-mix(in srgb, var(--m-surface) 85%, transparent);
+}
+.monitor .mp-close:hover { background: var(--m-soft); border-color: var(--m-accent); }
+.mp-close svg { width: 17px; height: 17px; stroke: var(--m-muted); stroke-width: 2.2; stroke-linecap: round; fill: none; }
+
+.mp-hero-title {
+  margin: 4px 0 0;
+  font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -.015em;
+  color: var(--m-text);
+  overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.mp-hero-meta { margin: 2px 0 0; font-size: 13px; color: var(--m-muted); line-height: 1.45; overflow-wrap: anywhere; }
+
+/* แท็บแบบ Underline สมัยใหม่ */
+.mp-tabs {
+  display: flex; gap: 4px; padding: 0 18px;
+  background: var(--m-surface);
+  border-bottom: 1px solid var(--m-line);
+}
+.monitor .mp-tab {
+  position: relative; flex: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 0; border-radius: 0; background: transparent;
+  color: var(--m-muted); font-weight: 600; font-size: 13.5px; padding: 11px 8px;
+}
+.monitor .mp-tab:hover { color: var(--m-text); }
+.monitor .mp-tab[aria-selected="true"] { color: var(--m-accent); }
+.monitor .mp-tab[aria-selected="true"]::after {
+  content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2.5px;
+  border-radius: 2px 2px 0 0; background: var(--m-accent);
+}
+.mp-tab-count {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px;
+  padding: 0 6px; border-radius: 999px;
+  background: var(--m-soft); color: var(--m-muted);
+  font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.monitor .mp-tab[aria-selected="true"] .mp-tab-count { background: var(--m-accent-soft); color: var(--m-accent); }
+
+.mp-body { flex: 1; overflow-y: auto; padding: 16px 18px 18px; overscroll-behavior: contain; scrollbar-width: thin; background: color-mix(in srgb, var(--m-soft) 45%, var(--m-surface)); }
+.mp-pane { padding: 0; border: 0; background: transparent; }
+
+/* การ์ดค่าตรวจวัดแบบ Telemetry Metric + Progress Bar */
+.mp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mp-grid.is-single { grid-template-columns: 1fr; }
+.mp-metric {
+  position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  padding: 12px 14px 12px 18px;
+  border-radius: 14px;
+  background: var(--m-surface);
+  border: 1px solid var(--m-line);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .03);
+  overflow: hidden;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.mp-metric::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--marker); }
+.mp-metric:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--marker) 45%, var(--m-line)); box-shadow: 0 8px 18px rgba(15, 23, 42, .07); }
+.mp-metric-name { font-size: 14px; font-weight: 600; color: var(--m-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-metric-val { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.mp-metric-val strong { font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--m-text); font-variant-numeric: tabular-nums; }
+.mp-grid.is-single .mp-metric-val strong { font-size: 32px; }
+.mp-metric-val small { font-size: 13px; font-weight: 500; color: var(--m-muted); }
+
+.mp-metric-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: auto; font-size: 13px; }
+.mp-metric-status { font-weight: 600; color: var(--marker-dark); }
+.mp-metric-limit { color: var(--m-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.mp-empty { margin: 8px 0; padding: 24px 16px; border-radius: 14px; background: var(--m-surface); border: 1px dashed var(--m-line); text-align: center; color: var(--m-muted); font-size: 13.5px; }
+
+/* คำอธิบายสถานะแบบพับเก็บ */
+.mp-legend { margin-top: 14px; }
+.monitor .mp-legend-toggle {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 10px 13px; border-radius: 12px;
+  background: var(--m-surface); border: 1px solid var(--m-line);
+  color: var(--m-muted); font-size: 12.5px; font-weight: 600;
+}
+.monitor .mp-legend-toggle:hover { border-color: var(--m-accent); color: var(--m-text); }
+.mp-legend-dots { display: inline-flex; align-items: center; gap: 4px; }
+.mp-legend-dots i { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--marker); }
+.mp-legend-title { flex: 1; text-align: left; }
+.mp-legend-chev { display: inline-flex; transition: transform .2s ease; }
+.mp-legend-chev svg { width: 16px; height: 16px; }
+.mp-legend-toggle[aria-expanded="true"] .mp-legend-chev { transform: rotate(180deg); }
+
+.mp-legend-desc { display: grid; gap: 6px; margin: 8px 0 0; }
+.mp-legend-desc[hidden] { display: none; }
+.mp-legend-item {
+  display: grid; grid-template-columns: 78px 1fr; gap: 8px; align-items: baseline;
+  padding: 8px 11px; border-radius: 10px;
+  background: var(--m-surface); border: 1px solid var(--m-line); border-left: 3px solid var(--marker);
+  font-size: 12.5px;
+}
+.mp-legend-item dt { font-weight: 700; color: var(--marker-dark); }
+.mp-legend-item dd { margin: 0; color: var(--m-muted); line-height: 1.45; }
+
+/* แท็บข้อมูลสถานี */
+.mp-info {
+  margin: 0; border-radius: 14px; overflow: hidden;
+  background: var(--m-surface); border: 1px solid var(--m-line);
+}
+.mp-info-row {
+  display: grid; grid-template-columns: 104px 1fr; gap: 10px; align-items: baseline;
+  padding: 10px 14px; font-size: 13.5px;
+  border-bottom: 1px solid var(--m-line);
+}
+.mp-info-row:last-child { border-bottom: 0; }
+.mp-info dt { color: var(--m-muted); font-size: 12.5px; }
+.mp-info dd { margin: 0; font-weight: 500; color: var(--m-text); overflow-wrap: anywhere; }
+.mp-note {
+  margin: 12px 0 0; padding: 11px 13px; border-radius: 12px;
+  background: var(--marker-soft); color: var(--marker-dark);
+  border: 1px solid color-mix(in srgb, var(--marker) 25%, transparent);
+  font-size: 12.5px; line-height: 1.5;
+}
+.mp-map-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--m-accent), var(--purple-dark, #4e3272));
+  color: #fff; font-size: 13.5px; font-weight: 600;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--m-accent) 28%, transparent);
+  transition: transform .15s, box-shadow .15s;
+}
+.mp-map-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px color-mix(in srgb, var(--m-accent) 36%, transparent); }
+.mp-map-btn-ico { display: inline-flex; }
+.mp-map-btn-ico svg { width: 15px; height: 15px; }
+
+/* ปุ่มซูม Leaflet แบบโมเดิร์น */
+.monitor .leaflet-top.leaflet-left { top: 6px; left: 6px; transition: transform .3s cubic-bezier(.4, 0, .2, 1); }
+.monitor .leaflet-bar {
+  border: 1px solid var(--m-glass-border);
+  box-shadow: var(--m-shadow);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--m-glass);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.monitor .leaflet-bar a {
+  width: 38px; height: 38px; line-height: 38px;
+  background: transparent; color: var(--m-text);
+  border-bottom-color: var(--m-line);
+  transition: background .15s, color .15s;
+}
+.monitor .leaflet-bar a:hover { background: var(--m-accent-soft); color: var(--m-accent); }
+.monitor .leaflet-control-attribution {
+  background: var(--m-glass);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: var(--m-muted);
+  border-radius: 8px 0 0 0;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+/* ━━━ แผงควบคุมด้านซ้ายแบบลอย (เลื่อนเปิด-ปิด) ━━━ */
+.monitor-ctrl {
+  position: absolute; top: 16px; left: 16px; bottom: 16px; z-index: 410;
+  width: 308px;
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+  transition: transform .3s cubic-bezier(.4, 0, .2, 1), opacity .22s ease, visibility .3s;
+}
+.monitor-ctrl.is-closed {
+  transform: translateX(calc(-100% - 24px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.monitor-ctrl-inner {
+  height: 100%; overflow-y: auto; overflow-x: hidden;
+  scrollbar-width: thin; scrollbar-color: var(--m-line) transparent;
+  background: var(--m-glass);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--m-glass-border);
+  border-radius: 18px;
+  padding: 18px 16px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: var(--m-shadow);
+}
+
+/* แถบสลับ: ติดขอบขวาของแผง */
+.monitor-ctrl-tab {
+  position: absolute; top: 50%; left: 0; z-index: 411;
+  transform: translateY(-50%) translateX(324px);
+  transition: transform .3s cubic-bezier(.4, 0, .2, 1), background .15s, color .15s, border-color .15s, opacity .2s ease;
+  width: 26px; height: 56px;
+  background: var(--m-glass);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  color: var(--m-muted);
+  border: 1px solid var(--m-glass-border); border-left: 0;
+  border-radius: 0 12px 12px 0;
+  box-shadow: 4px 0 14px rgba(15, 23, 42, .12);
+  cursor: pointer; padding: 0; font: inherit;
+  display: grid; place-items: center;
+}
+.monitor-ctrl-tab:hover { background: var(--m-surface); border-color: var(--m-accent); color: var(--m-accent); }
+.monitor-ctrl-tab:focus-visible { outline: 3px solid color-mix(in srgb, var(--m-accent) 35%, transparent); outline-offset: 2px; }
+.monitor-ctrl.is-closed ~ .monitor-ctrl-tab { transform: translateY(-50%) translateX(0); }
+
+.monitor-ctrl-tab .ctrl-ico-desktop { width: 10px; height: 16px; transition: transform .3s cubic-bezier(.4, 0, .2, 1); }
+.monitor-ctrl.is-closed ~ .monitor-ctrl-tab .ctrl-ico-desktop { transform: scaleX(-1); }
+.monitor-ctrl-tab .ctrl-ico-mobile, .monitor-ctrl-tab .ctrl-label-mobile { display: none; }
+
+/* Desktop: เลื่อนปุ่มซูม แถบด้านล่าง และแถบเครื่องมือให้หลบแผงที่เปิดอยู่ */
+@media (min-width: 721px) {
+  .monitor-ctrl:not(.is-closed) ~ #emcc-map .leaflet-top.leaflet-left { transform: translateX(332px); }
+  .monitor-ctrl:not(.is-closed) ~ .monitor-dock { transform: translateX(324px); max-width: calc(100% - 580px); }
+}
+
+/* โหมดมืด */
+html.dark .monitor-map-wrap { background: #1e2230; }
+html.dark #emcc-map .leaflet-tile-pane { filter: brightness(.88) saturate(.9); }
+html.dark .normal { --marker-soft: #163524; --marker-dark: #6ee7a0; }
+html.dark .warning { --marker-soft: #3a3110; --marker-dark: #fcd34d; }
+html.dark .alert { --marker-soft: #3d1a1a; --marker-dark: #fca5a5; }
+html.dark .offline { --marker-soft: #2a2d33; --marker-dark: #cbd0d8; }
+html.dark .unknown { --marker-soft: #262c36; --marker-dark: #cbd5e1; }
+html.dark .mp-panel { border-color: rgba(255, 255, 255, .14); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-marker.alert .mp-pin::after, .mp-cluster.alert .mp-cluster-in::after, .mp-panel, .monitor-live-dot { animation: none; }
+  .mp-pin, .mp-cluster-in, .monitor-ctrl, .monitor-ctrl-tab, .monitor-actions, .monitor-dock, .monitor .leaflet-top.leaflet-left { transition: none; }
+  .leaflet-cluster-anim .leaflet-marker-icon { transition: none !important; }
+}
+
+@media (max-width: 1120px) {
+  .monitor-toolbar { border-left: 0; padding-left: 0; }
+}
+
+/* มือถือ: แผนที่เต็มจอ แผงตัวกรองปิดซ่อนสนิท และเปิดเต็มกรอบเหนือปุ่มอื่นไม่ซ้อนกัน */
+@media (max-width: 720px) {
+  section.map-section { padding: 14px 0 0; }
+  .map-section-head { padding: 0 14px; }
+  section.map-section .section-title { margin-bottom: 10px; }
+  .monitor-map-wrap { min-height: 480px; }
+  .monitor-ctrl {
+    inset: 10px;
+    width: auto;
+    z-index: 460;
+    transform: translateY(0);
+  }
+  .monitor-ctrl.is-closed {
+    transform: translateY(calc(-100% - 20px));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .monitor-ctrl-inner {
+    height: 100%;
+    max-height: 100%;
+    background: var(--m-surface);
+    border: 1px solid var(--m-glass-border);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, .24);
+  }
+  .monitor-ctrl-tab {
+    left: 10px; top: 10px; bottom: auto;
+    transform: none; z-index: 412;
+    width: auto; height: 40px; padding: 0 13px;
+    display: inline-flex; align-items: center; gap: 7px;
+    color: var(--m-text);
+    font-size: 13px; font-weight: 600;
+    border: 1px solid var(--m-glass-border);
+    border-radius: 12px;
+    box-shadow: var(--m-shadow);
+  }
+  .monitor-ctrl.is-closed ~ .monitor-ctrl-tab { transform: none; opacity: 1; pointer-events: auto; }
+  .monitor-ctrl:not(.is-closed) ~ .monitor-ctrl-tab { opacity: 0; pointer-events: none; transform: none; }
+  .monitor-ctrl-tab .ctrl-ico-desktop { display: none; }
+  .monitor-ctrl-tab .ctrl-ico-mobile { display: block; width: 16px; height: 16px; color: var(--m-accent); }
+  .monitor-ctrl-tab .ctrl-label-mobile { display: inline; line-height: 1; }
+  .monitor .leaflet-top.leaflet-left { top: 56px; left: 0; }
+  .monitor-actions { top: 10px; right: 10px; padding: 4px; border-radius: 12px; height: 40px; }
+  .monitor .monitor-actions button { padding: 7px 9px; font-size: 12px; }
+  .monitor-dock { left: 10px; right: 10px; bottom: 24px; max-width: none; padding: 8px 12px; gap: 6px 12px; border-radius: 12px; }
+  .mp-panel {
+    width: calc(100% - 28px); max-width: calc(100% - 28px); max-height: 80%;
+    border-radius: 20px;
+  }
+  .mp-hero { padding: 14px 14px 12px; }
+  .mp-hero-title { font-size: 18px; }
+  .mp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mp-tabs { padding: 0 14px; }
+  .monitor .mp-tab { font-size: 13px; padding: 9px 6px; }
+  .mp-body { padding: 12px 14px 14px; }
+}
+
+@media (max-width: 560px) {
+  .monitor .monitor-actions button span { display: none; }
+  .monitor .monitor-actions button { padding: 7px; }
+  .monitor-summary strong { font-size: 19px; }
+  .monitor-legend { gap: 4px 10px; font-size: 11.5px; }
+  .monitor-toolbar { font-size: 11.5px; }
+  .mp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mp-metric { padding: 10px 11px 10px 13px; }
+  .mp-metric-val strong { font-size: 21px; }
+}
+.map-frame { display:block; border:0; width:100%; height:100vh; height:100dvh; min-height:480px; }
+
+section.map-section { padding: 0; }

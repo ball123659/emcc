@@ -1,0 +1,12 @@
+{"clips": [
+ {"name": "01-02-value-up-down", "url": "http://localhost:8080/dev/map-concept/b?sim=1", "w": 1366, "h": 768,
+  "setup": [{"click": ".sitem.s-normal", "wait": 1500}],
+  "steps": [{"eval": "EMCCSim.run('s1')", "wait": 2000, "log": "window.EMCCSimLast"}, {"eval": "EMCCSim.run('s2')", "wait": 2000, "log": "window.EMCCSimLast"}]},
+ {"name": "03-04-warning-to-exceed-and-recover", "url": "http://localhost:8080/dev/map-concept/b?sim=1", "w": 1366, "h": 768,
+  "steps": [{"eval": "EMCCSim.run('s3')", "wait": 2400, "log": "window.EMCCSimLast"}, {"eval": "EMCCSim.run('s4')", "wait": 2400, "log": "window.EMCCSimLast"}]},
+ {"name": "05-06-07-multi-counts-identical", "url": "http://localhost:8080/dev/map-concept/b?sim=1", "w": 1366, "h": 768,
+  "steps": [{"eval": "EMCCSim.run('s5')", "wait": 2600, "log": "window.EMCCSimLast"}, {"eval": "EMCCSim.run('s6')", "wait": 2600, "log": "window.EMCCSimLast"}, {"eval": "EMCCSim.run('s7')", "wait": 2000, "log": "window.EMCCSimLast"}]},
+ {"name": "08-update-while-scrolled-with-detail-open", "url": "http://localhost:8080/dev/map-concept/b?sim=1", "w": 1366, "h": 768,
+  "setup": [{"click": ".sitem.s-warning", "wait": 1500}, {"eval": "document.querySelector('[data-list]').scrollTop = 420", "wait": 600}],
+  "steps": [{"eval": "EMCCSim.run('s8')", "wait": 2600, "log": "window.EMCCSimLast"}]}
+]}

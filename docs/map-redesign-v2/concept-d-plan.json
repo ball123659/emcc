@@ -1,0 +1,10 @@
+{"shots":[
+{"name":"d1-overview","url":"http://localhost:8080/dev/map-concept/d","w":1366,"h":768},
+{"name":"d2-exceedance-detail","url":"http://localhost:8080/dev/map-concept/d","w":1366,"h":768,"steps":[{"click":".sitem.s-alert","wait":1500}]},
+{"name":"d3-filter-alert","url":"http://localhost:8080/dev/map-concept/d","w":1366,"h":768,"steps":[{"click":".dcell.s-warning","wait":800}]},
+{"name":"d4-1920-detail","url":"http://localhost:8080/dev/map-concept/d","w":1920,"h":1080,"steps":[{"click":".sitem.s-alert","wait":1500}]},
+{"name":"d5-tablet-768","url":"http://localhost:8080/dev/map-concept/d","w":768,"h":1024,"steps":[{"marker":"@alert","wait":1000}]},
+{"name":"d6-mobile-overview","url":"http://localhost:8080/dev/map-concept/d","w":390,"h":844,"mobile":true},
+{"name":"d6-mobile-detail","url":"http://localhost:8080/dev/map-concept/d","w":390,"h":844,"mobile":true,"steps":[{"click":"[data-sheet-toggle]","wait":500},{"click":".sitem.s-alert","wait":1500}]},
+{"name":"b-compare-detail","url":"http://localhost:8080/dev/map-concept/b","w":1366,"h":768,"steps":[{"click":".sitem.s-alert","wait":1500}]}
+]}
