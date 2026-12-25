@@ -17,6 +17,14 @@
 !/writable/debugbar/index.html
 /writable/storage/
 /writable/.phpunit.cache/
+/writable/local-mariadb/
+/writable/php-server.*.log
+/writable/start-local.ps1
+/writable/test-local.ps1
+/writable/map-backup/
+/writable/map-browser-check.py
+/writable/map-desktop.png
+/writable/map-mobile.png
 
 .DS_Store
 Thumbs.db

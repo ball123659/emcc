@@ -1,5 +1,11 @@
 <?= $this->extend('layouts/site') ?>
 
+<?= $this->section('styles') ?>
+<link rel="stylesheet" href="<?= esc(base_url('assets/vendor/leaflet/dist/leaflet.css'), 'attr') ?>">
+<link rel="stylesheet" href="<?= esc(base_url('assets/vendor/markercluster/MarkerCluster.css'), 'attr') ?>">
+<link rel="stylesheet" href="<?= esc(base_url('assets/css/monitoring-map.css'), 'attr') ?>">
+<?= $this->endSection() ?>
+
 <?= $this->section('content') ?>
 
 <?php
@@ -77,25 +83,7 @@ $enLine = 'Environmental Monitoring & Control Center:';
     </div>
 </section>
 
-<!-- แผนที่จุดตรวจวัด: พื้นที่ของระบบแผนที่ (dev อีกคน) — อย่าแก้ส่วนนี้ -->
-<section class="map-section" id="map">
-    <div class="container">
-        <div class="section-title">
-            <div>
-                <h2><?= esc(t('แผนที่แสดงโรงงานและสถานะการระบายของเสีย', 'Factory Emission & Discharge Status Map')) ?></h2>
-                <p><?= esc(t('แสดงพิกัดโรงงาน ประเภทระบบตรวจวัด และสถานะข้อมูลล่าสุด เช่น ปกติ เฝ้าระวัง เกินเกณฑ์ หรือไม่ส่งข้อมูล', 'Factory locations, monitoring system types and latest status — normal, watch, exceed or no data.')) ?></p>
-            </div>
-        </div>
-    </div>
-    <div class="map-fullbleed">
-        <div class="map-box" id="emcc-map">
-            <div class="map-placeholder">
-                <span aria-hidden="true">🗺️</span>
-                <p><?= esc(t('ระบบแผนที่จุดตรวจวัดกำลังจัดทำ', 'The monitoring map is coming soon')) ?></p>
-            </div>
-        </div>
-    </div>
-</section>
+<?= view('site/partials/monitoring_map') ?>
 
 <?php if ($news !== []): ?>
 <section class="section news-section" id="news">
@@ -158,4 +146,7 @@ $enLine = 'Environmental Monitoring & Control Center:';
 
 <?= $this->section('after') ?>
 <?= view('site/partials/popups', ['popups' => $popups]) ?>
+<script src="<?= esc(base_url('assets/vendor/leaflet/dist/leaflet.js'), 'attr') ?>" defer></script>
+<script src="<?= esc(base_url('assets/vendor/markercluster/leaflet.markercluster.js'), 'attr') ?>" defer></script>
+<script src="<?= esc(base_url('assets/js/monitoring-map.js'), 'attr') ?>" defer></script>
 <?= $this->endSection() ?>
