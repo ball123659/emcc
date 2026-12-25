@@ -7,6 +7,11 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class MonitoringMap extends BaseController
 {
+    public function map(): string
+    {
+        return view('dev/map_concept_d', ['embedded' => true]);
+    }
+
     public function index(): ResponseInterface
     {
         $feed = (new MonitoringMapFeed())->get();
@@ -27,5 +32,19 @@ class MonitoringMap extends BaseController
         $this->response->setHeader('Cache-Control', 'no-store');
 
         return view('dev/map_preview');
+    }
+
+    /**
+     * ต้นแบบดีไซน์แผนที่ V2 (GET /dev/map-concept/a|b|c|d) — เปิดได้เฉพาะ development, ใช้ข้อมูลจริงจาก api/monitoring-map
+     */
+    public function concept(string $id): string
+    {
+        if (ENVIRONMENT !== 'development' || ! in_array($id, ['a', 'b', 'c', 'd'], true)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        $this->response->setHeader('Cache-Control', 'no-store');
+
+        return view('dev/map_concept_' . $id);
     }
 }

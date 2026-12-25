@@ -66,6 +66,16 @@
   // API ใส่ค่าแทนที่ว่างมาบางช่อง เช่น 'N/A', 'None' — ถือว่าไม่มีข้อมูล
   const clean = v => (v === null || v === undefined || /^\s*(n\/?a|none|null|-+)?\s*$/i.test(String(v)) ? '' : String(v).trim());
   function date(value) { const d = new Date(value); return value && !Number.isNaN(d.getTime()) ? dateFmt.format(d) + ' น.' : 'ไม่มีข้อมูล'; }
+  function timeAgo(value) {
+    const d = new Date(value);
+    if (!value || Number.isNaN(d.getTime())) return '';
+    const min = Math.floor((Date.now() - d.getTime()) / 60000);
+    if (min < 0) return '';
+    if (min < 1) return 'เมื่อสักครู่';
+    if (min < 60) return min + ' นาทีที่แล้ว';
+    if (min < 1440) return Math.floor(min / 60) + ' ชั่วโมงที่แล้ว';
+    return Math.floor(min / 1440) + ' วันที่แล้ว';
+  }
   function num(value) {
     if (value === null || value === undefined || String(value).trim() === '') return '–';
     const n = Number(value);
@@ -138,33 +148,23 @@
     const t = node('div', null, 'mp-metric ' + ps);
     t.title = (p.name || 'ไม่ระบุ') + ' · ' + STATUS[ps].label + (p.value !== '' && p.value !== null ? ' · ค่าเต็ม ' + p.value : '');
 
-    const top = node('div', null, 'mp-metric-top');
-    top.append(node('span', p.name || 'ไม่ระบุ', 'mp-metric-name'));
-    const dot = node('span', STATUS[ps].label, 'mp-metric-pill');
-    top.append(dot);
+    const name = node('span', p.name || 'ไม่ระบุ', 'mp-metric-name');
 
     const valRow = node('div', null, 'mp-metric-val');
     valRow.append(node('strong', num(p.value)));
     if (p.unit) valRow.append(node('small', p.unit));
 
+    // ใต้ค่า: สถานะของค่านี้ + เกณฑ์ (ถ้ามี)
     const foot = node('div', null, 'mp-metric-foot');
+    foot.append(node('span', STATUS[ps].label, 'mp-metric-status'));
     const vNum = Number(p.value), lNum = Number(p.limit);
-    const hasBar = p.limit !== null && p.limit !== undefined && String(p.limit).trim() !== '' && Number.isFinite(lNum) && lNum > 0;
-    if (hasBar) {
-      const pct = Number.isFinite(vNum) && vNum >= 0 ? Math.min(100, Math.round((vNum / lNum) * 100)) : 0;
-      const track = node('div', null, 'mp-meter');
-      const fill = node('span', null, 'mp-meter-fill');
-      fill.style.width = pct + '%';
-      track.append(fill);
-      const cap = node('div', null, 'mp-metric-cap');
-      cap.append(node('span', 'เกณฑ์ ' + num(p.limit)));
-      if (Number.isFinite(vNum) && vNum >= 0) cap.append(node('b', pct + '%'));
-      foot.append(track, cap);
-    } else {
-      foot.append(node('span', 'ไม่กำหนดเกณฑ์', 'mp-metric-none'));
+    const hasLimit = p.limit !== null && p.limit !== undefined && String(p.limit).trim() !== '' && Number.isFinite(lNum) && lNum > 0;
+    if (hasLimit) {
+      const pct = Number.isFinite(vNum) && vNum >= 0 ? ' (' + Math.round((vNum / lNum) * 100) + '%)' : '';
+      foot.append(node('span', 'เกณฑ์ ' + num(p.limit) + pct, 'mp-metric-limit'));
     }
 
-    t.append(top, valRow, foot);
+    t.append(name, valRow, foot);
     return t;
   }
 
@@ -208,40 +208,32 @@
     panel.dataset.id = s.id;
     panel.className = 'mp-panel ' + status;
 
-    // ส่วนหัวแบบ EMCC Telemetry Hero
+    // ส่วนหัว: ชื่อสถานี + ปุ่มปิด, บรรทัดรอง = ระบบ · จังหวัด, บรรทัดล่าง = พื้นที่/ผู้ประกอบการ
     const hero = node('header', null, 'mp-hero ' + status);
     const topBar = node('div', null, 'mp-hero-top');
-    const badges = node('div', null, 'mp-hero-badges');
-    const statusBadge = node('span', null, 'mp-status-badge ' + status);
-    statusBadge.append(node('i', null, 'mp-status-dot'), STATUS[status].label);
-    badges.append(statusBadge);
-    if (s.type) badges.append(node('span', s.type, 'mp-type-badge'));
+    const title = node('h3', s.name || 'ไม่ระบุชื่อสถานี', 'mp-hero-title');
+    title.id = 'mp-title';
+    title.title = s.name || '';
 
     const close = node('button', null, 'mp-close');
     close.type = 'button';
     close.setAttribute('aria-label', 'ปิดรายละเอียดสถานี');
     close.innerHTML = SVG.close;
     close.addEventListener('click', closePanel);
-    topBar.append(badges, close);
+    topBar.append(title, close);
+    hero.append(topBar);
 
-    const title = node('h3', s.name || 'ไม่ระบุชื่อสถานี', 'mp-hero-title');
-    title.id = 'mp-title';
-    title.title = s.name || '';
+    const sub = [s.type, clean(s.city)].filter(Boolean).join(' · ');
+    if (sub) hero.append(node('p', sub, 'mp-hero-sub'));
+    const place = [clean(s.location), clean(s.owner)].filter(Boolean).join(' · ');
+    if (place) hero.append(node('p', place, 'mp-hero-meta'));
 
-    const placeText = [clean(s.location), clean(s.city)].filter(Boolean).join(' · ') || clean(s.owner);
-    const meta = node('div', null, 'mp-hero-meta');
-    if (placeText) {
-      const loc = node('span', null, 'mp-meta-item');
-      const ico = node('span', null, 'mp-meta-ico'); ico.innerHTML = SVG.pin;
-      loc.append(ico, placeText);
-      meta.append(loc);
-    }
-    const upd = node('span', null, 'mp-meta-item');
-    const clk = node('span', null, 'mp-meta-ico'); clk.innerHTML = SVG.clock;
-    upd.append(clk, date(s.datetime));
-    meta.append(upd);
-
-    hero.append(topBar, title, meta);
+    // แถบสถานะ + เวลาข้อมูล
+    const statusRow = node('div', null, 'mp-status-row');
+    const statusBadge = node('span', null, 'mp-status-badge ' + status);
+    statusBadge.append(node('i', null, 'mp-status-dot'), STATUS[status].label);
+    const ago = timeAgo(s.datetime);
+    statusRow.append(statusBadge, node('span', 'ข้อมูลเวลา ' + date(s.datetime) + (ago ? ' (' + ago + ')' : ''), 'mp-status-time'));
 
     // แท็บ
     const tabs = node('div', null, 'mp-tabs');
@@ -260,6 +252,7 @@
       panes[key] = pane;
     });
 
+    panes.params.append(statusRow);
     if (s.parameters.length) {
       const grid = node('div', null, 'mp-grid' + (s.parameters.length === 1 ? ' is-single' : ''));
       s.parameters.forEach(p => grid.append(tile(p)));
@@ -318,11 +311,7 @@
     renderPanel(s);
     panel.hidden = false;
     root.classList.add('has-panel');
-    if (s.lat !== null && s.lng !== null) {
-      const wide = window.matchMedia('(min-width: 721px)').matches;
-      if (wide) map.panInside([s.lat, s.lng], {paddingTopLeft: [40, 40], paddingBottomRight: [panel.offsetWidth + 40, 40]});
-      else map.panTo([s.lat, s.lng]);
-    }
+    if (s.lat !== null && s.lng !== null) map.panTo([s.lat, s.lng]);
     if (focus) panel.querySelector('.mp-close').focus();
   }
 

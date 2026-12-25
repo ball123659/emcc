@@ -1,8 +1,6 @@
 <?= $this->extend('layouts/site') ?>
 
 <?= $this->section('styles') ?>
-<link rel="stylesheet" href="<?= esc(base_url('assets/vendor/leaflet/dist/leaflet.css'), 'attr') ?>">
-<link rel="stylesheet" href="<?= esc(base_url('assets/vendor/markercluster/MarkerCluster.css'), 'attr') ?>">
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/monitoring-map.css'), 'attr') ?>">
 <?= $this->endSection() ?>
 
@@ -146,7 +144,4 @@ $enLine = 'Environmental Monitoring & Control Center:';
 
 <?= $this->section('after') ?>
 <?= view('site/partials/popups', ['popups' => $popups]) ?>
-<script src="<?= esc(base_url('assets/vendor/leaflet/dist/leaflet.js'), 'attr') ?>" defer></script>
-<script src="<?= esc(base_url('assets/vendor/markercluster/leaflet.markercluster.js'), 'attr') ?>" defer></script>
-<script src="<?= esc(base_url('assets/js/monitoring-map.js'), 'attr') ?>" defer></script>
 <?= $this->endSection() ?>

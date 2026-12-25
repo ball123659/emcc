@@ -199,8 +199,18 @@ section.map-section .section-title p { max-width: none; }
 .mp-cluster.alert .mp-cluster-in::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid #ef4444; animation: mp-pulse 1.8s ease-out infinite; pointer-events: none; }
 
 /* การ์ดรายละเอียดสถานี (EMCC Telemetry Design) */
+/* modal กลางกรอบแผนที่ + ฉากหลังมืด (คลิกฉากหลัง = คลิกแผนที่ = ปิด) */
+.monitor.has-panel .monitor-map-wrap::after {
+  content: '';
+  position: absolute; inset: 0; z-index: 490;
+  background: rgba(15, 23, 42, .32);
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  pointer-events: none;
+}
 .mp-panel {
-  position: absolute; top: 16px; right: 16px; bottom: 16px; z-index: 500; width: 410px; max-width: calc(100% - 32px);
+  position: absolute; top: 50%; left: 50%; z-index: 500;
+  transform: translate(-50%, -50%);
+  width: 720px; max-width: calc(100% - 48px); max-height: calc(100% - 48px);
   display: flex; flex-direction: column;
   background: var(--m-surface);
   color: var(--m-text);
@@ -211,7 +221,10 @@ section.map-section .section-title p { max-width: none; }
   animation: mp-in .22s cubic-bezier(.22, 1, .36, 1);
 }
 .mp-panel[hidden] { display: none; }
-@keyframes mp-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes mp-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
 
 /* ส่วนหัวแบบ Telemetry Hero */
 .mp-hero {
@@ -226,8 +239,10 @@ section.map-section .section-title p { max-width: none; }
   content: ''; position: absolute; inset: 0 0 auto 0; height: 4px;
   background: linear-gradient(90deg, var(--marker), var(--m-accent));
 }
-.mp-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.mp-hero-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.mp-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.mp-hero-sub { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--m-muted); }
+.mp-status-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 12px; }
+.mp-status-time { font-size: 13.5px; color: var(--m-muted); font-variant-numeric: tabular-nums; }
 .mp-status-badge {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 10px; border-radius: 999px;
@@ -246,7 +261,7 @@ section.map-section .section-title p { max-width: none; }
   font-size: 11.5px; font-weight: 600; letter-spacing: .02em; line-height: 1.2;
 }
 .monitor .mp-close {
-  display: grid; place-items: center; width: 32px; height: 32px; padding: 0; flex-shrink: 0;
+  display: grid; place-items: center; width: 38px; height: 38px; padding: 0; flex-shrink: 0;
   border: 1px solid var(--m-line); border-radius: 50%;
   background: color-mix(in srgb, var(--m-surface) 85%, transparent);
 }
@@ -254,16 +269,13 @@ section.map-section .section-title p { max-width: none; }
 .mp-close svg { width: 17px; height: 17px; stroke: var(--m-muted); stroke-width: 2.2; stroke-linecap: round; fill: none; }
 
 .mp-hero-title {
-  margin: 0 0 8px;
-  font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -.015em;
+  margin: 4px 0 0;
+  font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -.015em;
   color: var(--m-text);
   overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.mp-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12.5px; color: var(--m-muted); }
-.mp-meta-item { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
-.mp-meta-ico { display: inline-flex; align-items: center; color: var(--m-accent); flex-shrink: 0; }
-.mp-meta-ico svg { width: 14px; height: 14px; fill: currentColor; }
+.mp-hero-meta { margin: 2px 0 0; font-size: 13px; color: var(--m-muted); line-height: 1.45; overflow-wrap: anywhere; }
 
 /* แท็บแบบ Underline สมัยใหม่ */
 .mp-tabs {
@@ -295,11 +307,11 @@ section.map-section .section-title p { max-width: none; }
 .mp-pane { padding: 0; border: 0; background: transparent; }
 
 /* การ์ดค่าตรวจวัดแบบ Telemetry Metric + Progress Bar */
-.mp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .mp-grid.is-single { grid-template-columns: 1fr; }
 .mp-metric {
-  position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0;
-  padding: 12px 13px 12px 15px;
+  position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  padding: 12px 14px 12px 18px;
   border-radius: 14px;
   background: var(--m-surface);
   border: 1px solid var(--m-line);
@@ -307,26 +319,17 @@ section.map-section .section-title p { max-width: none; }
   overflow: hidden;
   transition: transform .15s, box-shadow .15s, border-color .15s;
 }
-.mp-metric::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3.5px; background: var(--marker); }
+.mp-metric::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--marker); }
 .mp-metric:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--marker) 45%, var(--m-line)); box-shadow: 0 8px 18px rgba(15, 23, 42, .07); }
-.mp-metric-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.mp-metric-name { font-size: 12.5px; font-weight: 700; color: var(--m-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mp-metric-pill {
-  flex-shrink: 0; padding: 2px 7px; border-radius: 999px;
-  background: var(--marker-soft); color: var(--marker-dark);
-  font-size: 10.5px; font-weight: 600; line-height: 1.2;
-}
-.mp-metric-val { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
-.mp-metric-val strong { font-size: 24px; font-weight: 700; line-height: 1.1; color: var(--m-text); font-variant-numeric: tabular-nums; }
-.mp-grid.is-single .mp-metric-val strong { font-size: 30px; }
-.mp-metric-val small { font-size: 12px; font-weight: 500; color: var(--m-muted); }
+.mp-metric-name { font-size: 14px; font-weight: 600; color: var(--m-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-metric-val { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.mp-metric-val strong { font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--m-text); font-variant-numeric: tabular-nums; }
+.mp-grid.is-single .mp-metric-val strong { font-size: 32px; }
+.mp-metric-val small { font-size: 13px; font-weight: 500; color: var(--m-muted); }
 
-.mp-metric-foot { display: flex; flex-direction: column; gap: 5px; margin-top: auto; }
-.mp-meter { height: 5px; width: 100%; border-radius: 999px; background: var(--m-soft); overflow: hidden; }
-.mp-meter-fill { display: block; height: 100%; border-radius: 999px; background: var(--marker); transition: width .35s ease; }
-.mp-metric-cap { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--m-muted); font-variant-numeric: tabular-nums; }
-.mp-metric-cap b { font-weight: 600; color: var(--marker-dark); }
-.mp-metric-none { font-size: 11.5px; color: var(--m-muted); opacity: .75; }
+.mp-metric-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: auto; font-size: 13px; }
+.mp-metric-status { font-weight: 600; color: var(--marker-dark); }
+.mp-metric-limit { color: var(--m-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .mp-empty { margin: 8px 0; padding: 24px 16px; border-radius: 14px; background: var(--m-surface); border: 1px dashed var(--m-line); text-align: center; color: var(--m-muted); font-size: 13.5px; }
 
 /* คำอธิบายสถานะแบบพับเก็บ */
@@ -468,7 +471,6 @@ section.map-section .section-title p { max-width: none; }
 @media (min-width: 721px) {
   .monitor-ctrl:not(.is-closed) ~ #emcc-map .leaflet-top.leaflet-left { transform: translateX(332px); }
   .monitor-ctrl:not(.is-closed) ~ .monitor-dock { transform: translateX(324px); max-width: calc(100% - 580px); }
-  .monitor.has-panel .monitor-actions { transform: translateX(-414px); }
 }
 
 /* โหมดมืด */
@@ -538,26 +540,13 @@ html.dark .mp-panel { border-color: rgba(255, 255, 255, .14); }
   .monitor-actions { top: 10px; right: 10px; padding: 4px; border-radius: 12px; height: 40px; }
   .monitor .monitor-actions button { padding: 7px 9px; font-size: 12px; }
   .monitor-dock { left: 10px; right: 10px; bottom: 24px; max-width: none; padding: 8px 12px; gap: 6px 12px; border-radius: 12px; }
-  .monitor.has-panel .monitor-map-wrap::after {
-    content: '';
-    position: absolute; inset: 0; z-index: 490;
-    background: rgba(15, 23, 42, .32);
-    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
-    pointer-events: none;
-  }
   .mp-panel {
-    top: 50%; left: 50%; right: auto; bottom: auto;
-    transform: translate(-50%, -50%);
-    width: calc(100% - 28px); max-width: 400px; max-height: 76%;
+    width: calc(100% - 28px); max-width: calc(100% - 28px); max-height: 80%;
     border-radius: 20px;
-    animation-name: mp-center;
-  }
-  @keyframes mp-center {
-    from { opacity: 0; transform: translate(-50%, -50%) scale(.94); }
-    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   }
   .mp-hero { padding: 14px 14px 12px; }
-  .mp-hero-title { font-size: 16.5px; }
+  .mp-hero-title { font-size: 18px; }
+  .mp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .mp-tabs { padding: 0 14px; }
   .monitor .mp-tab { font-size: 13px; padding: 9px 6px; }
   .mp-body { padding: 12px 14px 14px; }
@@ -573,3 +562,6 @@ html.dark .mp-panel { border-color: rgba(255, 255, 255, .14); }
   .mp-metric { padding: 10px 11px 10px 13px; }
   .mp-metric-val strong { font-size: 21px; }
 }
+.map-frame { display:block; border:0; width:100%; height:100vh; height:100dvh; min-height:480px; }
+
+section.map-section { padding: 0; }
